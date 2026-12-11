@@ -10,6 +10,12 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 
 const env = require('./config/env');
+
+// Mock mode authenticates every request as MOCK_USER (SUPER_ADMIN by default) and
+// exposes a demo login with shared passwords. It must never run in production.
+if (env.useMock && env.nodeEnv === 'production') {
+  throw new Error('USE_MOCK=true is not allowed when NODE_ENV=production. Refusing to start.');
+}
 const logger = require('./middleware/logger.middleware');
 const auth = require('./middleware/auth.middleware');
 const errorHandler = require('./middleware/errorHandler.middleware');
@@ -55,8 +61,10 @@ app.get('/health', (_req, res) => {
   });
 });
 
-// ─── Public auth routes (login/roles/debug) ─────────────────────────────────
-app.use('/bff/auth', authRoutes);
+// ─── Demo login (mock mode only — real logins go through Keycloak) ──────────
+if (env.useMock) {
+  app.use('/bff/auth', authRoutes);
+}
 
 // ─── Auth middleware — applied to all other /bff/* routes ───────────────────
 app.use('/bff', auth);

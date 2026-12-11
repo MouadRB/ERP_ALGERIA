@@ -1,28 +1,12 @@
 const express = require("express");
 const authMock = require("../mocks/auth.mock");
 
+// Demo-only login backed by mocks/auth.mock.js. index.js mounts this router only
+// when USE_MOCK=true, and refuses to start with USE_MOCK=true in production.
 const router = express.Router();
 
 router.get("/roles", (_req, res) => {
   res.json({ data: authMock.roles });
-});
-
-router.get("/debug", (_req, res) => {
-  const normalizeDigits = (value) =>
-    typeof value === "string" ? value.replace(/\D+/g, "") : "";
-
-  res.json({
-    data: {
-      roles: authMock.roles,
-      accounts: authMock.accounts.map((account) => ({
-        id: account.id,
-        name: account.name,
-        roleId: account.roleId,
-        phone: account.phone,
-        phoneDigits: normalizeDigits(account.phone)
-      }))
-    }
-  });
 });
 
 router.post("/login", (req, res) => {
@@ -33,38 +17,28 @@ router.post("/login", (req, res) => {
   const normalizedPhone = normalizeDigits(phone);
   const normalizedMfa = normalizeDigits(mfaCode);
   const normalizedPassword = typeof password === "string" ? password.trim() : "";
-  const lastDigits = (value, count = 9) =>
-    typeof value === "string" ? value.slice(-count) : "";
+  // Compare the last 9 digits so "+213 555 12 34 56" and "0555123456" match,
+  // but never accept a partial number.
+  const PHONE_DIGITS = 9;
+  const phoneMatches = (accountPhone, inputPhone) =>
+    accountPhone.length >= PHONE_DIGITS &&
+    inputPhone.length >= PHONE_DIGITS &&
+    accountPhone.slice(-PHONE_DIGITS) === inputPhone.slice(-PHONE_DIGITS);
 
-  const phoneMatches = (accountPhone, inputPhone) => {
-    if (!accountPhone || !inputPhone) return false;
-    if (lastDigits(accountPhone) && lastDigits(inputPhone)) {
-      if (lastDigits(accountPhone) === lastDigits(inputPhone)) return true;
-    }
-    return (
-      accountPhone === inputPhone ||
-      accountPhone.endsWith(inputPhone) ||
-      inputPhone.endsWith(accountPhone)
-    );
-  };
+  const account = authMock.accounts.find((item) =>
+    phoneMatches(normalizeDigits(item.phone), normalizedPhone),
+  );
 
-  let account = authMock.accounts.find((item) => {
-    const accountPhone = normalizeDigits(item.phone);
-    return item.roleId === role && phoneMatches(accountPhone, normalizedPhone);
-  });
+  // The role always comes from the account. A role chosen on the login form
+  // must match it; it can never grant a different one.
+  const roleEntry = account && authMock.roles.find((item) => item.id === account.roleId);
 
-  if (!account) {
-    account = authMock.accounts.find((item) => {
-      const accountPhone = normalizeDigits(item.phone);
-      return phoneMatches(accountPhone, normalizedPhone);
-    });
-  }
-
-  const roleEntry =
-    authMock.roles.find((item) => item.id === role) ||
-    authMock.roles.find((item) => item.id === account?.roleId);
-
-  if (!roleEntry || !account || account.password !== normalizedPassword) {
+  if (
+    !account ||
+    !roleEntry ||
+    (role && role !== account.roleId) ||
+    account.password !== normalizedPassword
+  ) {
     return res.status(401).json({ error: "Invalid credentials" });
   }
 
