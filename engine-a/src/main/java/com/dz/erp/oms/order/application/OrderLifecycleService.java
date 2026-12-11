@@ -46,6 +46,11 @@ public class OrderLifecycleService {
         var order = orderRepo.findById(tenantId, orderId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.OMS_ORDER_NOT_FOUND, orderId));
 
+        // A cancelled order sits after CONFIRMED in the enum but was never confirmed:
+        // it must be refused, not treated as an idempotent replay.
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new BusinessException(ErrorCode.OMS_ORDER_INVALID_STATE, order.getStatus().name());
+        }
         if (order.getStatus() == OrderStatus.CONFIRMED
                 || order.getStatus().ordinal() > OrderStatus.CONFIRMED.ordinal()) {
             log.debug("confirm({}) — already in {}; no-op", orderId, order.getStatus());
