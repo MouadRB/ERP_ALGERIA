@@ -1,0 +1,452 @@
+{
+  "realm": "ferza",
+  "enabled": true,
+  "displayName": "Ferza ERP (LOCAL DEVELOPMENT ONLY)",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "fr",
+    "ar",
+    "en"
+  ],
+  "defaultLocale": "fr",
+  "roles": {
+    "realm": [
+      {
+        "name": "SUPER_ADMIN",
+        "description": "Full access to every module"
+      },
+      {
+        "name": "PRODUCT_MANAGER",
+        "description": "PIM, SKUs, products"
+      },
+      {
+        "name": "CATALOGUE_MANAGER",
+        "description": "Catalogue and channels"
+      },
+      {
+        "name": "INVENTORY_MANAGER",
+        "description": "Stock, reservations, SKU activation"
+      },
+      {
+        "name": "WAREHOUSE_MANAGER",
+        "description": "Bins and warehouse setup"
+      },
+      {
+        "name": "WAREHOUSE_OPERATOR",
+        "description": "Warehouse floor operations"
+      },
+      {
+        "name": "WAREHOUSE_STAFF",
+        "description": "OMS picking and packing"
+      },
+      {
+        "name": "LOGISTICS_MANAGER",
+        "description": "Wilayas and delivery setup"
+      },
+      {
+        "name": "SALES_MANAGER",
+        "description": "OMS orders and returns"
+      },
+      {
+        "name": "CS_AGENT",
+        "description": "OMS order confirmation and customer service"
+      },
+      {
+        "name": "CRM_AGENT",
+        "description": "CRM customers and tickets"
+      },
+      {
+        "name": "PROCUREMENT_MANAGER",
+        "description": "Suppliers and purchase orders"
+      },
+      {
+        "name": "FINANCE_MANAGER",
+        "description": "Tax rules, finance, approvals"
+      },
+      {
+        "name": "ANALYST",
+        "description": "Read-only reports"
+      },
+      {
+        "name": "OMS_SERVICE",
+        "description": "Service account role for OMS to inventory calls"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "ferza-web",
+      "name": "Ferza ERP web app",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "ferza-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "ferza-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "tenant_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "tenant_id",
+            "claim.name": "tenant_id",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "super-admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Super Admin",
+      "lastName": "Demo",
+      "email": "super-admin@ferza.local",
+      "attributes": {
+        "tenant_id": [
+          "default"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ferza123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "SUPER_ADMIN"
+      ]
+    },
+    {
+      "username": "product-manager",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Product Manager",
+      "lastName": "Demo",
+      "email": "product-manager@ferza.local",
+      "attributes": {
+        "tenant_id": [
+          "default"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ferza123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "PRODUCT_MANAGER"
+      ]
+    },
+    {
+      "username": "catalogue-manager",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Catalogue Manager",
+      "lastName": "Demo",
+      "email": "catalogue-manager@ferza.local",
+      "attributes": {
+        "tenant_id": [
+          "default"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ferza123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CATALOGUE_MANAGER"
+      ]
+    },
+    {
+      "username": "inventory-manager",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Inventory Manager",
+      "lastName": "Demo",
+      "email": "inventory-manager@ferza.local",
+      "attributes": {
+        "tenant_id": [
+          "default"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ferza123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "INVENTORY_MANAGER"
+      ]
+    },
+    {
+      "username": "warehouse-manager",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Warehouse Manager",
+      "lastName": "Demo",
+      "email": "warehouse-manager@ferza.local",
+      "attributes": {
+        "tenant_id": [
+          "default"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ferza123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "WAREHOUSE_MANAGER"
+      ]
+    },
+    {
+      "username": "warehouse-operator",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Warehouse Operator",
+      "lastName": "Demo",
+      "email": "warehouse-operator@ferza.local",
+      "attributes": {
+        "tenant_id": [
+          "default"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ferza123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "WAREHOUSE_OPERATOR"
+      ]
+    },
+    {
+      "username": "warehouse-staff",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Warehouse Staff",
+      "lastName": "Demo",
+      "email": "warehouse-staff@ferza.local",
+      "attributes": {
+        "tenant_id": [
+          "default"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ferza123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "WAREHOUSE_STAFF"
+      ]
+    },
+    {
+      "username": "logistics-manager",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Logistics Manager",
+      "lastName": "Demo",
+      "email": "logistics-manager@ferza.local",
+      "attributes": {
+        "tenant_id": [
+          "default"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ferza123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "LOGISTICS_MANAGER"
+      ]
+    },
+    {
+      "username": "sales-manager",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Sales Manager",
+      "lastName": "Demo",
+      "email": "sales-manager@ferza.local",
+      "attributes": {
+        "tenant_id": [
+          "default"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ferza123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "SALES_MANAGER"
+      ]
+    },
+    {
+      "username": "cs-agent",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Cs Agent",
+      "lastName": "Demo",
+      "email": "cs-agent@ferza.local",
+      "attributes": {
+        "tenant_id": [
+          "default"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ferza123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CS_AGENT"
+      ]
+    },
+    {
+      "username": "crm-agent",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Crm Agent",
+      "lastName": "Demo",
+      "email": "crm-agent@ferza.local",
+      "attributes": {
+        "tenant_id": [
+          "default"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ferza123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CRM_AGENT"
+      ]
+    },
+    {
+      "username": "procurement-manager",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Procurement Manager",
+      "lastName": "Demo",
+      "email": "procurement-manager@ferza.local",
+      "attributes": {
+        "tenant_id": [
+          "default"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ferza123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "PROCUREMENT_MANAGER"
+      ]
+    },
+    {
+      "username": "finance-manager",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Finance Manager",
+      "lastName": "Demo",
+      "email": "finance-manager@ferza.local",
+      "attributes": {
+        "tenant_id": [
+          "default"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ferza123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "FINANCE_MANAGER"
+      ]
+    },
+    {
+      "username": "analyst",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Analyst",
+      "lastName": "Demo",
+      "email": "analyst@ferza.local",
+      "attributes": {
+        "tenant_id": [
+          "default"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ferza123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ANALYST"
+      ]
+    }
+  ]
+}

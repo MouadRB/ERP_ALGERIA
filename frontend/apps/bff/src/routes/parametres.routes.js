@@ -6,7 +6,7 @@ const router = express.Router();
 
 router.get(
   '/',
-  requireRole('SUPERADMIN'),
+  requireRole('SUPER_ADMIN'),
   async (_req, res, next) => {
     try {
       const data = await parametresService.getSettings();

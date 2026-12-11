@@ -9,7 +9,7 @@ const router = express.Router();
 
 router.get(
   '/',
-  requireRole('CATALOGUE_MANAGER', 'PRODUCT_MANAGER', 'SUPERADMIN', 'ANALYST'),
+  requireRole('CATALOGUE_MANAGER', 'PRODUCT_MANAGER', 'SUPER_ADMIN', 'ANALYST'),
   validateQuery(paginationSchema),
   async (req, res, next) => {
     try {

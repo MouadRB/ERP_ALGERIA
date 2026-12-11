@@ -1,4 +1,5 @@
 const env = require('../config/env');
+const { engineFetch } = require('../lib/engineClient');
 const { computeStats } = require('./oms-stats.service');
 const { computeQueue } = require('./oms-queue.service');
 const { computeCarrierSuivi } = require('./oms-suivi.service');
@@ -172,7 +173,7 @@ const getOrders = async ({
   if (typeof attempts === 'number') params.set('attempts', String(attempts));
   if (typeof hasCarrier === 'boolean') params.set('hasCarrier', String(hasCarrier));
 
-  const res = await fetch(`${env.engineAUrl}/oms/orders?${params.toString()}`);
+  const res = await engineFetch(`${env.engineAUrl}/oms/orders?${params.toString()}`);
   if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
   return await res.json();
 };
@@ -182,7 +183,7 @@ const getOrderById = async (id) => {
     const order = mockOrders().find((o) => o.id === id);
     return order ?? null;
   }
-  const res = await fetch(`${env.engineAUrl}/oms/orders/${id}`);
+  const res = await engineFetch(`${env.engineAUrl}/oms/orders/${id}`);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
   return await res.json();
@@ -190,28 +191,28 @@ const getOrderById = async (id) => {
 
 const getStats = async () => {
   if (env.useMock) return computeStats(mockOrders());
-  const res = await fetch(`${env.engineAUrl}/oms/stats`);
+  const res = await engineFetch(`${env.engineAUrl}/oms/stats`);
   if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
   return await res.json();
 };
 
 const getQueue = async () => {
   if (env.useMock) return computeQueue(mockOrders());
-  const res = await fetch(`${env.engineAUrl}/oms/queue`);
+  const res = await engineFetch(`${env.engineAUrl}/oms/queue`);
   if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
   return await res.json();
 };
 
 const getCarrierSuivi = async () => {
   if (env.useMock) return computeCarrierSuivi(mockOrders());
-  const res = await fetch(`${env.engineAUrl}/oms/carrier-suivi`);
+  const res = await engineFetch(`${env.engineAUrl}/oms/carrier-suivi`);
   if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
   return await res.json();
 };
 
 const getAnalytics = async (period = '7d') => {
   if (env.useMock) return computeAnalytics(mockOrders(), period);
-  const res = await fetch(`${env.engineAUrl}/oms/analytics?period=${encodeURIComponent(period)}`);
+  const res = await engineFetch(`${env.engineAUrl}/oms/analytics?period=${encodeURIComponent(period)}`);
   if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
   return await res.json();
 };
@@ -230,13 +231,13 @@ const confirmOrder = async (id, userId) => {
       from: prevStatus,
       to: 'Confirmed',
       by: order.confirmedBy,
-      role: 'OMS_OPERATOR',
+      role: 'CS_AGENT',
       reason: null,
     });
     return order;
   }
 
-  const res = await fetch(`${env.engineAUrl}/oms/orders/${id}/confirm`, {
+  const res = await engineFetch(`${env.engineAUrl}/oms/orders/${id}/confirm`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ confirmedBy: userId }),
@@ -259,13 +260,13 @@ const cancelOrder = async (id, reason, userId) => {
       from: prevStatus,
       to: 'Cancelled',
       by: userId ?? 'Mock Operator',
-      role: 'OMS_OPERATOR',
+      role: 'CS_AGENT',
       reason,
     });
     return order;
   }
 
-  const res = await fetch(`${env.engineAUrl}/oms/orders/${id}/cancel`, {
+  const res = await engineFetch(`${env.engineAUrl}/oms/orders/${id}/cancel`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ reason, cancelledBy: userId }),
@@ -292,13 +293,13 @@ const assignCarrier = async (id, carrier, userId) => {
       from: prevStatus,
       to: order.status,
       by: userId ?? 'Mock Operator',
-      role: 'OMS_OPERATOR',
+      role: 'CS_AGENT',
       reason: `Carrier assigne: ${carrier}`,
     });
     return order;
   }
 
-  const res = await fetch(`${env.engineAUrl}/oms/orders/${id}/assign-carrier`, {
+  const res = await engineFetch(`${env.engineAUrl}/oms/orders/${id}/assign-carrier`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ carrier, assignedBy: userId }),
@@ -424,7 +425,7 @@ const createOrder = async (payload) => {
     return order;
   }
 
-  const res = await fetch(`${env.engineAUrl}/oms/orders`, {
+  const res = await engineFetch(`${env.engineAUrl}/oms/orders`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -476,14 +477,14 @@ const handleReturnAction = async (id, action, payload = {}) => {
       from: prevStatus,
       to: order.status,
       by: 'Mock Operator',
-      role: 'OMS_OPERATOR',
+      role: 'CS_AGENT',
       reason: `Return action: ${action}`,
     });
 
     return { order, newOrder };
   }
 
-  const res = await fetch(`${env.engineAUrl}/oms/orders/${id}/return-action`, {
+  const res = await engineFetch(`${env.engineAUrl}/oms/orders/${id}/return-action`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action, ...payload }),

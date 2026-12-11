@@ -8,7 +8,7 @@ const { AppError } = require('../errors/AppError');
  * to req.bc by the route handler before calling this middleware in the chain.
  *
  * Usage in route:
- *   router.patch('/:id/approve', auth, requireRole('SUPERADMIN', 'FINANCE_DIRECTOR'), fetchBC, sodCheck, handler)
+ *   router.patch('/:id/approve', auth, requireRole('SUPER_ADMIN', 'FINANCE_MANAGER'), fetchBC, sodCheck, handler)
  */
 const sodCheck = (req, _res, next) => {
   if (!req.user) {

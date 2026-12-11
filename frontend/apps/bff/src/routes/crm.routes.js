@@ -9,8 +9,8 @@ const { AppError } = require('../errors/AppError');
 
 const router = express.Router();
 
-const CRM_ROLES       = ['CRM_AGENT', 'SUPERADMIN'];
-const CRM_READ_ROLES  = ['CRM_AGENT', 'SUPERADMIN', 'ANALYST'];
+const CRM_ROLES       = ['CRM_AGENT', 'SUPER_ADMIN'];
+const CRM_READ_ROLES  = ['CRM_AGENT', 'SUPER_ADMIN', 'ANALYST'];
 
 // ─── Query schemas ────────────────────────────────────────────────────────────
 
@@ -235,7 +235,7 @@ router.patch(
 // DELETE /bff/crm/:id/blacklist — remove from blacklist
 router.delete(
   '/:id/blacklist',
-  requireRole('SUPERADMIN'),
+  requireRole('SUPER_ADMIN'),
   async (req, res, next) => {
     try {
       const customer = await customerService.removeFromBlacklist(req.params.id);

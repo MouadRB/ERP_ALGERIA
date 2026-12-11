@@ -19,7 +19,7 @@
     "createdBy": "Créé par",
     "approvedBy": "Approuvé par",
     "violation": "Vous ne pouvez pas approuver un BC que vous avez créé.",
-    "notAuthorized": "Seuls SUPERADMIN et FINANCE_DIRECTOR peuvent approuver un BC."
+    "notAuthorized": "Seuls SUPER_ADMIN et FINANCE_MANAGER peuvent approuver un BC."
   },
   "actions": {
     "approve": "Approuver",

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const locales = ['fr', 'ar'];
-const PUBLIC_PATHS = ['/login', '/403', '/404'];
+const PUBLIC_PATHS = ['/login', '/auth/callback', '/403', '/404'];
 
 export function middleware(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
@@ -37,6 +37,8 @@ export function middleware(request: NextRequest): NextResponse {
     );
 
     if (!isPublicPath) {
+      // Only a "logged in" marker for redirecting to the login page. It is not a
+      // security check: the BFF verifies the Keycloak token on every request.
       const session = request.cookies.get('ferza_session');
       if (!session) {
         const loginUrl = request.nextUrl.clone();

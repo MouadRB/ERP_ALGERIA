@@ -23,3 +23,5 @@ build/
 *~
 .nvim/
 session.vim
+# Local secrets (keep the committed *.example files)
+.env

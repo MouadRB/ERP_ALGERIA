@@ -8,7 +8,7 @@ const returnsService = require('../services/oms-returns.service');
 const { AppError } = require('../errors/AppError');
 
 const router = express.Router();
-const OMS_ROLES = ['OMS_OPERATOR', 'SUPERADMIN'];
+const OMS_ROLES = ['CS_AGENT', 'SUPER_ADMIN'];
 
 const numberOptional = z.preprocess(
   (v) => (v === undefined || v === null || v === '' ? undefined : Number(v)),
@@ -81,7 +81,7 @@ router.get(
 
 router.get(
   '/suivi',
-  requireRole('OMS_OPERATOR', 'SUPERADMIN', 'ANALYST'),
+  requireRole('CS_AGENT', 'SUPER_ADMIN', 'ANALYST'),
   async (_req, res, next) => {
     try {
       res.json({ data: await orderService.getCarrierSuivi() });
@@ -93,7 +93,7 @@ router.get(
 
 router.get(
   '/retours',
-  requireRole('OMS_OPERATOR', 'SUPERADMIN', 'ANALYST'),
+  requireRole('CS_AGENT', 'SUPER_ADMIN', 'ANALYST'),
   async (_req, res, next) => {
     try {
       res.json({ data: returnsService.getRetours() });
@@ -105,7 +105,7 @@ router.get(
 
 router.get(
   '/analytics',
-  requireRole('OMS_OPERATOR', 'SUPERADMIN', 'ANALYST'),
+  requireRole('CS_AGENT', 'SUPER_ADMIN', 'ANALYST'),
   async (req, res, next) => {
     try {
       res.json({ data: await orderService.getAnalytics(req.query.period || '7d') });

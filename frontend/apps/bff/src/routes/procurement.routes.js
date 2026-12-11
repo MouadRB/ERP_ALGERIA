@@ -30,7 +30,7 @@ const fetchBCMiddleware = async (req, _res, next) => {
 
 router.get(
   '/',
-  requireRole('PROCUREMENT_MANAGER', 'FINANCE_DIRECTOR', 'SUPERADMIN', 'ANALYST'),
+  requireRole('PROCUREMENT_MANAGER', 'FINANCE_MANAGER', 'SUPER_ADMIN', 'ANALYST'),
   validateQuery(paginationSchema.extend({ status: z.string().optional() })),
   async (req, res, next) => {
     try {
@@ -44,7 +44,7 @@ router.get(
 
 router.get(
   '/:id',
-  requireRole('PROCUREMENT_MANAGER', 'FINANCE_DIRECTOR', 'SUPERADMIN', 'ANALYST'),
+  requireRole('PROCUREMENT_MANAGER', 'FINANCE_MANAGER', 'SUPER_ADMIN', 'ANALYST'),
   async (req, res, next) => {
     try {
       const bc = await procurementService.getBCById(req.params.id);
@@ -56,10 +56,10 @@ router.get(
   },
 );
 
-// BC approval — SUPERADMIN + FINANCE_DIRECTOR only + SoD enforced
+// BC approval — SUPER_ADMIN + FINANCE_MANAGER only + SoD enforced
 router.patch(
   '/:id/approve',
-  requireRole('SUPERADMIN', 'FINANCE_DIRECTOR'),
+  requireRole('SUPER_ADMIN', 'FINANCE_MANAGER'),
   fetchBCMiddleware,
   sodCheck,
   async (req, res, next) => {
@@ -74,7 +74,7 @@ router.patch(
 
 router.patch(
   '/:id/reject',
-  requireRole('SUPERADMIN', 'FINANCE_DIRECTOR'),
+  requireRole('SUPER_ADMIN', 'FINANCE_MANAGER'),
   validate(rejectSchema),
   async (req, res, next) => {
     try {

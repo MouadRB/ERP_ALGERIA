@@ -1,3 +1,5 @@
+import { clearTokens, getAccessToken } from './authTokens';
+import { isMockMode } from './session';
 // ─── Error class ─────────────────────────────────────────────────────────────
 
 export interface BFFErrorPayload {
@@ -60,12 +62,25 @@ export const fetchBFF = async <T>(
 ): Promise<T> => {
   const { method = 'GET', body, params } = options;
 
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (!isMockMode()) {
+    const token = await getAccessToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+  }
+
   const response = await fetch(buildURL(path, params), {
     method,
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     cache:   'no-store',
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
+
+  if (response.status === 401 && !isMockMode() && typeof window !== 'undefined') {
+    // Session missing or expired: start over at the login page.
+    clearTokens();
+    const locale = window.location.pathname.split('/')[1] || 'fr';
+    window.location.assign(`/${locale}/login`);
+  }
 
   if (!response.ok) {
     let payload: { error: BFFErrorPayload };

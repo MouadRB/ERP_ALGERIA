@@ -6,7 +6,7 @@ const rapportsService = require('../services/rapports.service');
 
 const router = express.Router();
 
-const ROLES = ['ANALYST', 'SUPERADMIN', 'FINANCE_DIRECTOR'];
+const ROLES = ['ANALYST', 'SUPER_ADMIN', 'FINANCE_MANAGER'];
 
 const periodSchema = z.object({
   period:     z.enum(['today', '7d', '30d', 'quarter', 'year']).optional(),

@@ -55,7 +55,7 @@ services:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
     ports:
-      - "8080:8080"
+      - "8180:8080"
     volumes:
       - ../auth/keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
     depends_on:
@@ -76,6 +76,10 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/erp_db
       - SPRING_DATASOURCE_USERNAME=erp_admin
       - SPRING_DATASOURCE_PASSWORD=local_dev_password
+      # Tokens are issued to browsers at localhost:8180; keys are fetched over the compose network.
+      - KEYCLOAK_ISSUER_URI=http://localhost:8180/realms/ferza
+      - KEYCLOAK_JWK_SET_URI=http://keycloak:8080/realms/ferza/protocol/openid-connect/certs
+      - KEYCLOAK_AUDIENCE=ferza-api
     depends_on:
       postgres:
         condition: service_healthy
@@ -91,6 +95,10 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/erp_db
       - SPRING_DATASOURCE_USERNAME=erp_admin
       - SPRING_DATASOURCE_PASSWORD=local_dev_password
+      # Tokens are issued to browsers at localhost:8180; keys are fetched over the compose network.
+      - KEYCLOAK_ISSUER_URI=http://localhost:8180/realms/ferza
+      - KEYCLOAK_JWK_SET_URI=http://keycloak:8080/realms/ferza/protocol/openid-connect/certs
+      - KEYCLOAK_AUDIENCE=ferza-api
       - MDM_SERVICE_URL=http://mdm-service:8080
       - ENGINE_B_URL=http://engine-b:8080
       - REDIS_HOST=redis

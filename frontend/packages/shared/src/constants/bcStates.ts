@@ -19,6 +19,6 @@ export const BC_TERMINAL_STATES: BCState[] = [
 ];
 
 export const BC_APPROBATION_ROLES = [
-  'SUPERADMIN',
-  'FINANCE_DIRECTOR',
+  'SUPER_ADMIN',
+  'FINANCE_MANAGER',
 ] as const;

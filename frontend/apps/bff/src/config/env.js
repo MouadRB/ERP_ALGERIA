@@ -8,14 +8,15 @@ const env = {
 
   keycloak: {
     realm: process.env.KEYCLOAK_REALM ?? 'ferza',
-    clientId: process.env.KEYCLOAK_CLIENT_ID ?? 'ferza-bff',
+    // Required "aud" value; the realm's audience mapper adds it to ferza-web tokens.
+    audience: process.env.KEYCLOAK_AUDIENCE ?? 'ferza-api',
     issuer: process.env.KEYCLOAK_ISSUER ?? 'http://localhost:8180/realms/ferza',
     jwksUri: process.env.KEYCLOAK_JWKS_URI ?? 'http://localhost:8180/realms/ferza/protocol/openid-connect/certs',
   },
 
   mock: {
     userId: process.env.MOCK_USER_ID ?? 'usr-dev-001',
-    role: process.env.MOCK_USER_ROLE ?? 'SUPERADMIN',
+    role: process.env.MOCK_USER_ROLE ?? 'SUPER_ADMIN',
     nameFr: process.env.MOCK_USER_NAME_FR ?? 'Haroun Développeur',
     nameAr: process.env.MOCK_USER_NAME_AR ?? 'هارون مطور',
   },

@@ -14,6 +14,8 @@ import {
 import SearchRounded from "@mui/icons-material/SearchRounded";
 import NotificationsNoneRounded from "@mui/icons-material/NotificationsNoneRounded";
 import KeyboardArrowDownRounded from "@mui/icons-material/KeyboardArrowDownRounded";
+import { useSession } from "@/providers/SessionProvider";
+import { isMockMode } from "@/lib/session";
 
 type UserInfo = {
   name: string;
@@ -26,8 +28,14 @@ export default function Topbar() {
     roleLabel: "Administrateur"
   });
 
+  const { session } = useSession();
+
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (!isMockMode()) {
+      if (session) setUser({ name: session.nameFr || session.userId, roleLabel: session.role });
+      return;
+    }
     const raw = localStorage.getItem("ferza.mock.user");
     if (!raw) return;
     try {
@@ -39,7 +47,7 @@ export default function Topbar() {
     } catch {
       // ignore parsing errors
     }
-  }, []);
+  }, [session]);
 
   const initials = useMemo(() => {
     const parts = user.name.split(" ").filter(Boolean);

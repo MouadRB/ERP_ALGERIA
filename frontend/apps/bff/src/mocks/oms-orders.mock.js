@@ -251,7 +251,7 @@ function buildHistory(status, createdAt, updatedAt, confirmedBy, cancelReason) {
       from: 'AwaitingValidation',
       to: 'Confirmed',
       by: confirmedBy || 'Mock Operator',
-      role: 'OMS_OPERATOR',
+      role: 'CS_AGENT',
       reason: null,
     });
   }
@@ -262,7 +262,7 @@ function buildHistory(status, createdAt, updatedAt, confirmedBy, cancelReason) {
       from: 'AwaitingValidation',
       to: 'Cancelled',
       by: confirmedBy || 'Mock Operator',
-      role: 'OMS_OPERATOR',
+      role: 'CS_AGENT',
       reason: cancelReason,
     });
     return history;

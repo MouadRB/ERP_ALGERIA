@@ -34,12 +34,12 @@ type RoleOption = {
 };
 
 const ROLE_OPTIONS: RoleOption[] = [
-  { id: "super_admin", label: "Super Admin", mfaRequired: true },
-  { id: "product_manager", label: "Product Manager", mfaRequired: false },
-  { id: "inventory_manager", label: "Inventory Manager", mfaRequired: false },
-  { id: "procurement_manager", label: "Procurement Manager", mfaRequired: true },
-  { id: "crm_manager", label: "CRM Manager", mfaRequired: false },
-  { id: "warehouse_operator", label: "Warehouse Operator", mfaRequired: false }
+  { id: "SUPER_ADMIN", label: "Super Admin", mfaRequired: true },
+  { id: "PRODUCT_MANAGER", label: "Product Manager", mfaRequired: false },
+  { id: "INVENTORY_MANAGER", label: "Inventory Manager", mfaRequired: false },
+  { id: "PROCUREMENT_MANAGER", label: "Procurement Manager", mfaRequired: true },
+  { id: "CRM_AGENT", label: "CRM Agent", mfaRequired: false },
+  { id: "WAREHOUSE_OPERATOR", label: "Warehouse Operator", mfaRequired: false }
 ];
 
 type LoginResponse = {

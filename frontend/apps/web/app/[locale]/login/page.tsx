@@ -4,6 +4,8 @@ import { Box, Paper } from "@mui/material";
 import { useParams } from "next/navigation";
 import AuthLeftPanel from "@/components/auth/AuthLeftPanel";
 import LoginForm from "@/components/auth/LoginForm";
+import KeycloakLoginButton from "@/components/auth/KeycloakLoginButton";
+import { isMockMode } from "@/lib/session";
 
 export default function LoginPage() {
   const params = useParams();
@@ -50,7 +52,7 @@ export default function LoginPage() {
             }}
           />
 
-          <LoginForm locale={locale} />
+          {isMockMode() ? <LoginForm locale={locale} /> : <KeycloakLoginButton locale={locale} />}
         </Paper>
       </Box>
     </Box>

@@ -6,13 +6,14 @@ const pimService = require('../services/pim.service');
 const { AppError } = require('../errors/AppError');
 const { z } = require('zod');
 const env = require('../config/env');
+const { engineFetch } = require('../lib/engineClient');
 
 const router = express.Router();
 
 // Lightweight search endpoint for OMS order creation
 router.get(
   '/products',
-  requireRole('OMS_OPERATOR', 'SUPERADMIN', 'ANALYST'),
+  requireRole('CS_AGENT', 'SUPER_ADMIN', 'ANALYST'),
   async (req, res, next) => {
     try {
       if (env.useMock) {
@@ -30,7 +31,7 @@ router.get(
 
       const params = new URLSearchParams();
       if (req.query.search) params.set('search', req.query.search.toString());
-      const response = await fetch(`${env.engineAUrl}/pim/products?${params.toString()}`);
+      const response = await engineFetch(`${env.engineAUrl}/pim/products?${params.toString()}`);
       if (!response.ok) throw new Error(`Engine A error: ${response.status}`);
       const json = await response.json();
       res.json(json);
@@ -42,7 +43,7 @@ router.get(
 
 router.get(
   '/',
-  requireRole('PRODUCT_MANAGER', 'CATALOGUE_MANAGER', 'SUPERADMIN', 'ANALYST'),
+  requireRole('PRODUCT_MANAGER', 'CATALOGUE_MANAGER', 'SUPER_ADMIN', 'ANALYST'),
   validateQuery(paginationSchema.extend({ status: z.string().optional() })),
   async (req, res, next) => {
     try {
@@ -56,7 +57,7 @@ router.get(
 
 router.get(
   '/:id',
-  requireRole('PRODUCT_MANAGER', 'CATALOGUE_MANAGER', 'SUPERADMIN', 'ANALYST'),
+  requireRole('PRODUCT_MANAGER', 'CATALOGUE_MANAGER', 'SUPER_ADMIN', 'ANALYST'),
   async (req, res, next) => {
     try {
       const product = await pimService.getProductById(req.params.id);

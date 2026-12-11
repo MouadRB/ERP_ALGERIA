@@ -24,7 +24,7 @@ export interface BonCommande {
   totalTTC: number;            // DZD
   status: BCState;
   createdBy: string;           // userId — SoD: must differ from approvedBy
-  approvedBy: string | null;   // userId — only SUPERADMIN or FINANCE_DIRECTOR
+  approvedBy: string | null;   // userId — only SUPER_ADMIN or FINANCE_MANAGER
   rejectedBy: string | null;
   rejectionReason: string | null;
   autoCancelAt: string | null; // ISO 8601, pauses outside business hours

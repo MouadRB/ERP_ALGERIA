@@ -9,7 +9,7 @@ const router = express.Router();
 
 router.get(
   '/',
-  requireRole('INVENTORY_MANAGER', 'SUPERADMIN', 'ANALYST'),
+  requireRole('INVENTORY_MANAGER', 'SUPER_ADMIN', 'ANALYST'),
   validateQuery(paginationSchema),
   async (req, res, next) => {
     try {
@@ -23,7 +23,7 @@ router.get(
 
 router.get(
   '/:sku',
-  requireRole('INVENTORY_MANAGER', 'SUPERADMIN', 'ANALYST'),
+  requireRole('INVENTORY_MANAGER', 'SUPER_ADMIN', 'ANALYST'),
   async (req, res, next) => {
     try {
       const item = await inventoryService.getStockBySKU(req.params.sku);
