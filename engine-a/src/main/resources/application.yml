@@ -64,7 +64,8 @@ oms:
   integration:
     default-carrier: MANUAL
     manual:
-      webhook-secret: ${OMS_MANUAL_WEBHOOK_SECRET:manual-secret}
+      # No default: unset = manual webhooks rejected. Min 32 chars when set.
+      webhook-secret: ${OMS_MANUAL_WEBHOOK_SECRET:}
 
   # ── Stage 9: Real carrier adapters ──
   # Each carrier is disabled by default. Flip `enabled=true` and set the real

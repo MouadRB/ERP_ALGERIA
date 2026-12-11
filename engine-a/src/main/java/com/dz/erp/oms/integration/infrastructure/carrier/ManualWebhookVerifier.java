@@ -7,7 +7,8 @@ import com.dz.erp.shared.exception.BusinessException;
 import com.dz.erp.shared.exception.ErrorCode;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.RequiredArgsConstructor;
+import com.dz.erp.oms.integration.infrastructure.carrier.base.HmacSignatureUtil;
+import lombok.extern.slf4j.Slf4j;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -20,6 +21,8 @@ import java.util.Map;
  * operator-driven "simulate event" calls in lower environments.
  *
  * <p>Authenticates with a shared secret passed in the {@code X-Manual-Secret} header.
+ * The secret has no default: when {@code oms.integration.manual.webhook-secret} is unset,
+ * every manual webhook is rejected.
  * Payload shape (JSON):
  * <pre>
  * {
@@ -32,16 +35,32 @@ import java.util.Map;
  * }
  * </pre>
  */
+@Slf4j
 @Component
-@RequiredArgsConstructor
 public class ManualWebhookVerifier implements CarrierWebhookVerifier {
 
-    private static final String SECRET_HEADER = "X-Manual-Secret";
+    static final String SECRET_HEADER = "X-Manual-Secret";
+    static final int MIN_SECRET_LENGTH = 32;
+    private static final String SECRET_PROPERTY = "oms.integration.manual.webhook-secret";
 
     private final ObjectMapper json;
 
-    @Value("${oms.integration.manual.webhook-secret:manual-secret}")
-    private String expectedSecret;
+    /** Null when no secret is configured: every manual webhook is then rejected. */
+    private final String expectedSecret;
+
+    public ManualWebhookVerifier(ObjectMapper json,
+            @Value("${" + SECRET_PROPERTY + ":}") String expectedSecret) {
+        this.json = json;
+        if (expectedSecret == null || expectedSecret.isBlank()) {
+            log.warn("{} is not set: manual carrier webhooks are disabled", SECRET_PROPERTY);
+            this.expectedSecret = null;
+        } else if (expectedSecret.length() < MIN_SECRET_LENGTH) {
+            throw new IllegalStateException(SECRET_PROPERTY + " must be at least "
+                    + MIN_SECRET_LENGTH + " characters");
+        } else {
+            this.expectedSecret = expectedSecret;
+        }
+    }
 
     @Override
     public String carrierCode() { return ManualCarrierAdapter.CODE; }
@@ -51,7 +70,7 @@ public class ManualWebhookVerifier implements CarrierWebhookVerifier {
     public NormalizedCarrierEvent verifyAndNormalize(Map<String, String> headers, String rawBody) {
         var provided = headers.get(SECRET_HEADER);
         if (provided == null) provided = headers.get(SECRET_HEADER.toLowerCase());
-        if (provided == null || !provided.equals(expectedSecret)) {
+        if (expectedSecret == null || !HmacSignatureUtil.safeEquals(provided, expectedSecret)) {
             throw new BusinessException(ErrorCode.OMS_CARRIER_WEBHOOK_SIGNATURE_INVALID, carrierCode());
         }
         JsonNode node = json.readTree(rawBody);

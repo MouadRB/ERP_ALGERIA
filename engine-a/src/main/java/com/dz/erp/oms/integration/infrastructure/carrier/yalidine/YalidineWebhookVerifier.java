@@ -8,7 +8,6 @@ import com.dz.erp.shared.exception.BusinessException;
 import com.dz.erp.shared.exception.ErrorCode;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -19,16 +18,19 @@ import java.util.Map;
 import java.util.Set;
 
 @Component
-@RequiredArgsConstructor
 @ConditionalOnProperty(prefix = "oms.carriers.yalidine", name = "enabled", havingValue = "true")
 public class YalidineWebhookVerifier implements CarrierWebhookVerifier {
 
     private static final String SIGNATURE_HEADER = "X-Yalidine-Signature";
 
     private final ObjectMapper json;
+    private final String secret;
 
-    @Value("${oms.carriers.yalidine.webhook-secret:}")
-    private String secret;
+    public YalidineWebhookVerifier(ObjectMapper json,
+            @Value("${oms.carriers.yalidine.webhook-secret:}") String secret) {
+        this.json = json;
+        this.secret = HmacSignatureUtil.requireSecret("oms.carriers.yalidine.webhook-secret", secret);
+    }
 
     @Override
     public String carrierCode() { return YalidineRestAdapter.CODE; }
@@ -37,7 +39,7 @@ public class YalidineWebhookVerifier implements CarrierWebhookVerifier {
     @SneakyThrows
     public NormalizedCarrierEvent verifyAndNormalize(Map<String, String> headers, String rawBody) {
         var provided = header(headers, SIGNATURE_HEADER);
-        var expected = HmacSignatureUtil.hmacSha256Hex(secret == null ? "" : secret, rawBody);
+        var expected = HmacSignatureUtil.hmacSha256Hex(secret, rawBody);
         if (!HmacSignatureUtil.safeEquals(provided, expected)) {
             throw new BusinessException(ErrorCode.OMS_CARRIER_WEBHOOK_SIGNATURE_INVALID, carrierCode());
         }

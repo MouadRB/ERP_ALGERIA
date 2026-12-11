@@ -28,6 +28,19 @@ public final class HmacSignatureUtil {
         }
     }
 
+    /**
+     * Fails fast when a webhook secret is missing, so an enabled carrier with no
+     * secret stops the service at startup instead of failing on every webhook.
+     */
+    public static String requireSecret(String propertyName, String secret) {
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException(
+                    propertyName + " must be set when this carrier is enabled; "
+                            + "refusing to accept unsigned webhooks");
+        }
+        return secret;
+    }
+
     /** Constant-time comparison. Returns false on any length mismatch. */
     public static boolean safeEquals(String a, String b) {
         if (a == null || b == null) return false;

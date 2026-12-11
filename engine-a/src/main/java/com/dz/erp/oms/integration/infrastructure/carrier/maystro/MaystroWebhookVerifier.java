@@ -8,7 +8,6 @@ import com.dz.erp.shared.exception.BusinessException;
 import com.dz.erp.shared.exception.ErrorCode;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -18,16 +17,19 @@ import java.time.LocalDateTime;
 import java.util.Map;
 
 @Component
-@RequiredArgsConstructor
 @ConditionalOnProperty(prefix = "oms.carriers.maystro", name = "enabled", havingValue = "true")
 public class MaystroWebhookVerifier implements CarrierWebhookVerifier {
 
     private static final String SIGNATURE_HEADER = "X-Maystro-Signature";
 
     private final ObjectMapper json;
+    private final String secret;
 
-    @Value("${oms.carriers.maystro.webhook-secret:}")
-    private String secret;
+    public MaystroWebhookVerifier(ObjectMapper json,
+            @Value("${oms.carriers.maystro.webhook-secret:}") String secret) {
+        this.json = json;
+        this.secret = HmacSignatureUtil.requireSecret("oms.carriers.maystro.webhook-secret", secret);
+    }
 
     @Override
     public String carrierCode() { return MaystroRestAdapter.CODE; }
@@ -36,7 +38,7 @@ public class MaystroWebhookVerifier implements CarrierWebhookVerifier {
     @SneakyThrows
     public NormalizedCarrierEvent verifyAndNormalize(Map<String, String> headers, String rawBody) {
         var provided = header(headers, SIGNATURE_HEADER);
-        var expected = HmacSignatureUtil.hmacSha256Hex(secret == null ? "" : secret, rawBody);
+        var expected = HmacSignatureUtil.hmacSha256Hex(secret, rawBody);
         if (!HmacSignatureUtil.safeEquals(provided, expected)) {
             throw new BusinessException(ErrorCode.OMS_CARRIER_WEBHOOK_SIGNATURE_INVALID, carrierCode());
         }
