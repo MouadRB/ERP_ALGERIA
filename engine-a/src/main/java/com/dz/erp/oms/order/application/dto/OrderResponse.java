@@ -36,5 +36,6 @@ public record OrderResponse(
         LocalDateTime closedAt,
         LocalDateTime updatedAt,
         String rejectionReasonCode,
-        String rejectionReasonMessage
+        String rejectionReasonMessage,
+        String carrierCode
 ) {}

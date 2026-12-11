@@ -39,11 +39,12 @@ public class OrderShipmentService {
         apply(tenantId, orderId, safeActor(), Order::markPacked);
     }
 
-    /** PACKED → SHIPMENT_REQUESTED. Called from ShipmentSubmissionService after carrier accepts. */
+    /** PACKED → SHIPMENT_REQUESTED. Called from ShipmentSubmissionService after {@code carrierCode} accepts. */
     @Transactional
-    public void markShipmentRequested(UUID orderId) {
+    public void markShipmentRequested(UUID orderId, String carrierCode) {
         var tenantId = AuthContext.currentTenantId();
-        apply(tenantId, orderId, safeActor(), Order::markShipmentRequested);
+        apply(tenantId, orderId, safeActor(),
+                (order, actor, now) -> order.markShipmentRequested(carrierCode, actor, now));
     }
 
     @Transactional

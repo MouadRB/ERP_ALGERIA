@@ -139,6 +139,9 @@ public class OrderJpaEntity {
     @Column(name = "rejection_reason_message", length = 500)
     private String rejectionReasonMessage;
 
+    @Column(name = "carrier_code", length = 40)
+    private String carrierCode;
+
     @Version
     @Column(name = "version")
     private long version;

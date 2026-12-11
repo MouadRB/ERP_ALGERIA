@@ -66,7 +66,7 @@ public class ShipmentSubmissionService {
         }
 
         var saved = persistAndPublish(shipment);
-        orderShipment.markShipmentRequested(orderId);
+        orderShipment.markShipmentRequested(orderId, carrier.carrierCode());
         return saved;
     }
 

@@ -18,6 +18,9 @@ import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import CheckIcon         from '@mui/icons-material/Check';
 import { useEffect, useState } from 'react';
 import { useAssignCarrier } from '@/modules/oms/hooks/useAssignCarrier';
+import { useOMSCarriers } from '@/modules/oms/hooks/useOMSCarriers';
+import { BFFError } from '@/lib/fetchBFF';
+import { isMockMode } from '@/lib/session';
 
 // ─── Carrier config ───────────────────────────────────────────────────────────
 
@@ -68,6 +71,10 @@ type Props = {
 export default function AssignCarrierModal({ open, orderId, onClose }: Props) {
   const assignCarrier             = useAssignCarrier();
   const [selected, setSelected]   = useState<CarrierKey | null>(null);
+  const carriersQuery             = useOMSCarriers(open);
+  // Until the list loads (or if it fails), let the back end be the judge.
+  const available                 = carriersQuery.data?.data;
+  const isAvailable = (key: CarrierKey) => !available || available.includes(key);
 
   useEffect(() => {
     if (open) {
@@ -123,18 +130,29 @@ export default function AssignCarrierModal({ open, orderId, onClose }: Props) {
           color="text.secondary"
           sx={{ fontSize: 12, display: 'block', mb: 2 }}
         >
-          Sélectionnez le transporteur pour cette commande. La commande passera
-          en état <strong>En attente d'enlèvement</strong>.
+          {isMockMode() ? (
+            <>
+              Sélectionnez le transporteur pour cette commande. La commande passera
+              en état <strong>En attente d&apos;enlèvement</strong>.
+            </>
+          ) : (
+            <>
+              Sélectionnez le transporteur pour cette commande. Il sera utilisé
+              lors de l&apos;expédition, une fois la commande emballée.
+            </>
+          )}
         </Typography>
 
         {/* Carrier radio cards */}
         <Box display="flex" flexDirection="column" gap={1.25}>
           {CARRIERS.map((c) => {
             const isSelected = selected === c.key;
+            const enabled    = isAvailable(c.key);
             return (
               <Box
                 key={c.key}
-                onClick={() => setSelected(c.key)}
+                onClick={() => enabled && setSelected(c.key)}
+                aria-disabled={!enabled}
                 sx={{
                   display:         'flex',
                   alignItems:      'center',
@@ -144,12 +162,13 @@ export default function AssignCarrierModal({ open, orderId, onClose }: Props) {
                   borderColor:     isSelected ? c.color : 'divider',
                   borderRadius:    2,
                   backgroundColor: isSelected ? c.bgLight : 'background.paper',
-                  cursor:          'pointer',
+                  cursor:          enabled ? 'pointer' : 'not-allowed',
+                  opacity:         enabled ? 1 : 0.5,
                   transition:      'all 0.15s',
-                  '&:hover': {
+                  '&:hover': enabled ? {
                     borderColor:     c.color,
                     backgroundColor: c.bgLight,
-                  },
+                  } : {},
                 }}
               >
                 {/* Carrier icon circle */}
@@ -188,7 +207,7 @@ export default function AssignCarrierModal({ open, orderId, onClose }: Props) {
                     color="text.secondary"
                     sx={{ fontSize: 11 }}
                   >
-                    {c.desc}
+                    {enabled ? c.desc : 'Non configuré sur ce serveur'}
                   </Typography>
                 </Box>
 
@@ -227,7 +246,9 @@ export default function AssignCarrierModal({ open, orderId, onClose }: Props) {
         {/* Error */}
         {assignCarrier.isError && (
           <Alert severity="error" sx={{ mt: 2, fontSize: 12 }}>
-            Une erreur est survenue. Veuillez réessayer.
+            {assignCarrier.error instanceof BFFError && assignCarrier.error.status < 500
+              ? assignCarrier.error.message
+              : 'Une erreur est survenue. Veuillez réessayer.'}
           </Alert>
         )}
       </DialogContent>

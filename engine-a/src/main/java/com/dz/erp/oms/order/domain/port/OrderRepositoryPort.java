@@ -1,11 +1,18 @@
 package com.dz.erp.oms.order.domain.port;
 
 import com.dz.erp.oms.order.domain.model.Order;
+import com.dz.erp.oms.order.domain.model.OrderStatus;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import com.dz.erp.oms.order.domain.model.PaymentMethod;
+import java.math.BigDecimal;
+import java.util.Collection;
+import java.util.Map;
+import com.dz.erp.oms.order.application.dto.OrderAnalyticsGroup;
 
 /**
  * Outbound port for Order persistence. Infrastructure provides a JPA adapter.
@@ -30,6 +37,31 @@ public interface OrderRepositoryPort {
 
     /** Paged list for the admin/CS listing endpoint. */
     List<Order> findRecent(String tenantId, int page, int size);
+
+    /** One page of orders, newest first, optionally limited to some statuses, with the total. */
+    OrderPage findPage(String tenantId, Set<OrderStatus> statuses, int page, int size);
+
+    record OrderPage(List<Order> orders, long total) {}
+
+    // ── Dashboard aggregates (tenant-scoped) ──
+
+    Map<OrderStatus, Long> countByStatus(String tenantId);
+
+    /** Sum of grand totals of orders in {@code status} paid with {@code paymentMethod}. */
+    BigDecimal sumGrandTotal(String tenantId, OrderStatus status,
+                                       PaymentMethod paymentMethod);
+
+    /** Orders in {@code statuses}, counted per carrier code of their shipment ("" when none). */
+    Map<String, Long> countByCarrier(String tenantId, Set<OrderStatus> statuses);
+
+    /** Orders whose transition to CANCELLED was made by {@code actorUserId}. */
+    long countCancelledBy(String tenantId, String actorUserId);
+
+    /** Orders placed since {@code from}, grouped for the analytics dashboard. */
+    List<OrderAnalyticsGroup> analyticsGroups(String tenantId, LocalDateTime from);
+
+    /** How many of {@code orderIds} are currently in {@code status}. */
+    long countInStatus(String tenantId, OrderStatus status, Collection<UUID> orderIds);
 
     /** Total order count for the tenant — feeds the {@code ApiResult} pagination block. */
     long countForTenant(String tenantId);

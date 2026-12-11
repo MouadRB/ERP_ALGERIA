@@ -14,4 +14,7 @@ import java.util.UUID;
 public interface OrderWilayaLookupPort {
 
     Optional<String> findShippingWilaya(String tenantId, UUID orderId);
+
+    /** Carrier an operator assigned to the order before packing, if any. */
+    Optional<String> findAssignedCarrier(String tenantId, UUID orderId);
 }

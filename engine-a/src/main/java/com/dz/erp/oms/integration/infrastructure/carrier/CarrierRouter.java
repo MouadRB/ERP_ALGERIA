@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import com.dz.erp.oms.shared.port.CarrierCatalogPort;
+import java.util.Set;
 
 /**
  * Lookup facade — indexes every {@link CarrierPort} and {@link CarrierWebhookVerifier}
@@ -25,7 +27,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Component
-public class CarrierRouter {
+public class CarrierRouter implements CarrierCatalogPort {
 
     private final Map<String, CarrierPort> carriers;
     private final Map<String, CarrierWebhookVerifier> verifiers;
@@ -56,6 +58,11 @@ public class CarrierRouter {
         return v;
     }
 
+    @Override
+    public Set<String> availableCarrierCodes() {
+        return carriers.keySet();
+    }
+
     public CarrierPort pickDefault() {
         return forCode(ManualCarrierAdapter.CODE);
     }
@@ -66,6 +73,17 @@ public class CarrierRouter {
      * manual adapter) when no rule matches or the matched target is offline.
      */
     public CarrierPort resolveForOrder(String tenantId, UUID orderId, String defaultCarrierCode) {
+        // 1. An operator's explicit choice wins over routing rules.
+        var assigned = wilayaLookup.findAssignedCarrier(tenantId, orderId);
+        if (assigned.isPresent()) {
+            var carrier = carriers.get(assigned.get().toUpperCase());
+            if (carrier != null) {
+                log.debug("Order {} uses operator-assigned carrier {}", orderId, carrier.carrierCode());
+                return carrier;
+            }
+            log.warn("Order {} was assigned carrier {} which is no longer enabled — routing instead",
+                    orderId, assigned.get());
+        }
         var wilaya = wilayaLookup.findShippingWilaya(tenantId, orderId);
         if (wilaya.isPresent()) {
             var byRule = routingRules.resolveCarrierCode(tenantId, wilaya.get())

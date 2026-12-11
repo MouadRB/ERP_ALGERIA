@@ -202,7 +202,7 @@ export default function RetoursTable({ retours, isLoading, onViewOrder, onSuivre
                 <TableCell>
                   <Chip
                     label={r.raisonRetour}
-                    color={RAISON_CHIP_COLOR[r.raisonCategory] ?? 'default'}
+                    color={r.raisonCategory ? RAISON_CHIP_COLOR[r.raisonCategory] : 'default'}
                     size="small"
                     sx={{
                       fontWeight: 600,

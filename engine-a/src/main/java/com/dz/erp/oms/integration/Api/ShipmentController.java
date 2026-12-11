@@ -1,7 +1,9 @@
 package com.dz.erp.oms.integration.Api;
 
 import com.dz.erp.oms.common.OmsApiPaths;
+import com.dz.erp.oms.integration.application.CarrierSummaryService;
 import com.dz.erp.oms.integration.application.dto.CarrierShipmentResponse;
+import com.dz.erp.oms.integration.application.dto.CarrierSummaryResponse;
 import com.dz.erp.oms.integration.domain.model.CarrierShipment;
 import com.dz.erp.oms.integration.domain.port.CarrierShipmentRepositoryPort;
 import com.dz.erp.shared.api.ApiResult;
@@ -12,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -20,6 +23,14 @@ import java.util.UUID;
 public class ShipmentController {
 
     private final CarrierShipmentRepositoryPort shipmentRepo;
+    private final CarrierSummaryService summaryService;
+
+    /** Per-carrier figures for the tracking dashboard. */
+    @GetMapping("/summary")
+    @PreAuthorize("isAuthenticated()")
+    public ApiResult<List<CarrierSummaryResponse>> summary() {
+        return ApiResult.ok(summaryService.summary());
+    }
 
     @GetMapping("/{shipmentId}")
     @PreAuthorize("isAuthenticated()")

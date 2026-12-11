@@ -11,17 +11,42 @@ const CARRIER_THEME = {
   Procolis: { apiVersion: null },
 };
 
+const countIn = (counts, states) => states.reduce((n, st) => n + (counts[st] ?? 0), 0);
+
+/**
+ * One carrier card, from pre-aggregated figures. Shared by mock mode (counted from
+ * mock orders) and real mode (counted by engine-a).
+ * @param counts  shipped orders per UI OrderState
+ */
+function carrierCard({ connected, apiVersion = null, counts, delaiMoyen, wilayas, recentShipments, note }) {
+  const livres = countIn(counts, DELIVERED_STATES);
+  const echecs = countIn(counts, FAIL_STATES);
+  const total = livres + echecs;
+  return {
+    connected,
+    apiVersion,
+    enTransit: countIn(counts, TRANSIT_STATES),
+    livres,
+    echecs,
+    tauxLivraison: total > 0 ? livres / total : null,
+    delaiMoyen,
+    wilayas,
+    recentShipments,
+    note,
+  };
+}
+
+/** Mock mode: aggregate the mock orders per carrier, then apply the shared card formula. */
 function computeCarrierSuivi(orders) {
   const carriers = {};
 
   CARRIERS.forEach((name) => {
     const carrierOrders = orders.filter((o) => o.carrier === name);
-    const transit = carrierOrders.filter((o) => TRANSIT_STATES.includes(o.status));
-    const delivered = carrierOrders.filter((o) => DELIVERED_STATES.includes(o.status));
-    const failed = carrierOrders.filter((o) => FAIL_STATES.includes(o.status));
-    const total = delivered.length + failed.length;
+    const counts = {};
+    carrierOrders.forEach((o) => { counts[o.status] = (counts[o.status] ?? 0) + 1; });
 
-    const deliveredDurations = delivered
+    const deliveredDurations = carrierOrders
+      .filter((o) => DELIVERED_STATES.includes(o.status))
       .map((o) => {
         const created = new Date(o.createdAt).getTime();
         const updated = new Date(o.updatedAt).getTime();
@@ -37,13 +62,10 @@ function computeCarrierSuivi(orders) {
 
     const wilayas = new Set(carrierOrders.map((o) => o.wilayaCode)).size;
 
-    carriers[name] = {
+    carriers[name] = carrierCard({
       connected: name !== 'Procolis',
       apiVersion: CARRIER_THEME[name].apiVersion,
-      enTransit: transit.length,
-      livres: delivered.length,
-      echecs: failed.length,
-      tauxLivraison: total > 0 ? delivered.length / total : null,
+      counts,
       delaiMoyen: name !== 'Procolis' ? delaiMoyen : null,
       wilayas: name !== 'Procolis' ? wilayas : null,
       recentShipments: carrierOrders
@@ -60,7 +82,7 @@ function computeCarrierSuivi(orders) {
         name === 'Procolis'
           ? 'Integration API non connectee - suivi partiel.'
           : undefined,
-    };
+    });
   });
 
   return {
@@ -70,4 +92,4 @@ function computeCarrierSuivi(orders) {
   };
 }
 
-module.exports = { computeCarrierSuivi };
+module.exports = { CARRIERS, carrierCard, computeCarrierSuivi };

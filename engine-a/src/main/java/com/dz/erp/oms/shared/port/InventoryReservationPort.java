@@ -1,6 +1,8 @@
 package com.dz.erp.oms.shared.port;
 
 import java.util.UUID;
+import java.time.Instant;
+import java.util.Set;
 
 /**
  * Outbound port for OMS → Inventory reservation calls. The order domain never
@@ -14,6 +16,9 @@ public interface InventoryReservationPort {
     void upgradeToHard(UUID reservationId);
 
     void release(UUID reservationId);
+
+    /** Orders (current tenant) whose SOFT reservation expires before {@code deadline}. */
+    Set<UUID> ordersWithSoftReservationExpiringBefore(Instant deadline);
 
     /** Thrown by {@link #softReserve} when stock cannot be taken. */
     class InsufficientStockException extends RuntimeException {

@@ -21,6 +21,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Page;
+import java.util.Set;
+import com.dz.erp.oms.order.domain.model.OrderStatus;
 
 /**
  * Stage 1 order-intake orchestration.
@@ -54,6 +59,17 @@ public class OrderIntakeService {
     }
 
     @Transactional(readOnly = true)
+    /** Newest first; {@code statuses} empty or null means all statuses. */
+    public Page<OrderResponse> list(
+            Set<OrderStatus> statuses, int page, int size) {
+        var tenantId = AuthContext.currentTenantId();
+        var result = orderRepo.findPage(tenantId, statuses, page, size);
+        return new PageImpl<>(
+                result.orders().stream().map(dtoMapper::toResponse).toList(),
+                PageRequest.of(page, size),
+                result.total());
+    }
+
     public List<OrderResponse> listRecent(int page, int size) {
         var tenantId = AuthContext.currentTenantId();
         return orderRepo.findRecent(tenantId, page, size).stream()

@@ -58,6 +58,7 @@ public class OrderPersistenceMapper {
         e.setUpdatedAt(o.getUpdatedAt());
         e.setRejectionReasonCode(o.getRejectionReasonCode());
         e.setRejectionReasonMessage(o.getRejectionReasonMessage());
+        e.setCarrierCode(o.getCarrierCode());
 
         // Replace children wholesale — orphanRemoval deletes dropped rows.
         e.getLines().clear();
@@ -139,7 +140,8 @@ public class OrderPersistenceMapper {
                 e.getPlacedAt(), e.getValidatedAt(), e.getConfirmedAt(),
                 e.getShippedAt(), e.getDeliveredAt(), e.getClosedAt(),
                 e.getUpdatedAt(), e.getVersion(),
-                e.getRejectionReasonCode(), e.getRejectionReasonMessage());
+                e.getRejectionReasonCode(), e.getRejectionReasonMessage(),
+                e.getCarrierCode());
     }
 
     private Address toDomainAddress(AddressEmbeddable a) {

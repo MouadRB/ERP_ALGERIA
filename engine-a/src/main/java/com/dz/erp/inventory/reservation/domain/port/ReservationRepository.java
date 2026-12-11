@@ -4,6 +4,7 @@ import com.dz.erp.inventory.reservation.domain.model.Reservation;
 
 import java.util.List;
 import java.util.Optional;
+import java.time.Instant;
 
 public interface ReservationRepository {
     Reservation save(Reservation reservation);
@@ -11,4 +12,7 @@ public interface ReservationRepository {
     List<Reservation> findByOrderId(String orderId, String tenantId);
     List<Reservation> findActiveByStockRecordId(String stockRecordId, String tenantId);
     List<Reservation> findExpiredSoftReserves();
+
+    /** Order ids holding an active SOFT reservation that expires between now and {@code deadline}. */
+    List<String> findOrderIdsWithSoftReserveExpiringBefore(String tenantId, Instant deadline);
 }

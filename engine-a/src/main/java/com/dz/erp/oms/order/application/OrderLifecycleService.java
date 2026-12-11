@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+import com.dz.erp.oms.shared.port.CarrierCatalogPort;
 
 /**
  * Stage 2 — confirmation + cancellation transitions that span OMS ↔ Inventory.
@@ -35,6 +36,7 @@ public class OrderLifecycleService {
     private final OrderRepositoryPort orderRepo;
     private final OrderEventPort orderEvents;
     private final InventoryReservationPort inventory;
+    private final CarrierCatalogPort carriers;
 
     /**
      * RESERVED → CONFIRMED. Upgrades every line's SOFT reservation to HARD.
@@ -71,6 +73,27 @@ public class OrderLifecycleService {
         order.markConfirmed(AuthContext.currentUserId(), LocalDateTime.now());
         persistAndPublish(order);
         log.info("Order {} CONFIRMED — all reservations upgraded to HARD", orderId);
+    }
+
+    /**
+     * Record the carrier the order will ship with once packed. CONFIRMED orders only;
+     * the carrier must be enabled in this deployment. Re-assigning is allowed.
+     */
+    @Transactional
+    public void assignCarrier(UUID orderId, String carrierCode) {
+        var tenantId = AuthContext.currentTenantId();
+        var order = orderRepo.findById(tenantId, orderId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.OMS_ORDER_NOT_FOUND, orderId));
+        if (order.getStatus() != OrderStatus.CONFIRMED) {
+            throw new BusinessException(ErrorCode.OMS_ORDER_INVALID_STATE, order.getStatus().name());
+        }
+        var code = carrierCode == null ? "" : carrierCode.trim().toUpperCase();
+        if (!carriers.availableCarrierCodes().contains(code)) {
+            throw new BusinessException(ErrorCode.OMS_CARRIER_NOT_CONFIGURED, carrierCode);
+        }
+        order.assignCarrier(code, LocalDateTime.now());
+        orderRepo.save(order);
+        log.info("Order {} assigned to carrier {} by {}", orderId, code, AuthContext.currentUserId());
     }
 
     /**

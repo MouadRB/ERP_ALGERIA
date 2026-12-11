@@ -9,6 +9,9 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import com.dz.erp.oms.returns.domain.model.ReturnStatus;
+import java.util.Set;
+import org.springframework.data.domain.PageRequest;
 
 @Component
 @RequiredArgsConstructor
@@ -33,5 +36,14 @@ public class ReturnRequestRepositoryAdapter implements ReturnRequestRepositoryPo
     public List<ReturnRequest> findByOrderId(String tenantId, UUID orderId) {
         return repo.findByOrderIdAndTenantId(orderId, tenantId).stream()
                 .map(mapper::toDomain).toList();
+    }
+
+    @Override
+    public ReturnPage findPage(String tenantId, Set<ReturnStatus> statuses, int page, int size) {
+        var pageable = PageRequest.of(page, size);
+        var result = statuses == null || statuses.isEmpty()
+                ? repo.findByTenantIdOrderByCreatedAtDesc(tenantId, pageable)
+                : repo.findByTenantIdAndStatusInOrderByCreatedAtDesc(tenantId, statuses, pageable);
+        return new ReturnPage(result.map(mapper::toDomain).getContent(), result.getTotalElements());
     }
 }

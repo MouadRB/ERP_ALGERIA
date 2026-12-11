@@ -29,6 +29,8 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.HashSet;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -81,6 +83,13 @@ public class ReservationService {
     }
 
     // ── Upgrade Soft → Hard ──
+
+    /** Order ids (current tenant) whose SOFT reservation expires before {@code deadline}. */
+    @Transactional(readOnly = true)
+    public Set<String> orderIdsWithSoftReserveExpiringBefore(Instant deadline) {
+        return new HashSet<>(
+                reservationRepo.findOrderIdsWithSoftReserveExpiringBefore(AuthContext.currentTenantId(), deadline));
+    }
 
     @Transactional
     public ReservationResponse upgradeToHard(String reservationId) {

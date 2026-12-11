@@ -33,4 +33,18 @@ public class OrderWilayaLookupAdapter implements OrderWilayaLookupPort {
         if (results.isEmpty() || results.get(0) == null) return Optional.empty();
         return Optional.of(results.get(0).toString());
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<String> findAssignedCarrier(String tenantId, UUID orderId) {
+        var results = em.createNativeQuery("""
+                        SELECT carrier_code FROM oms_schema.orders
+                        WHERE order_id = :orderId AND tenant_id = :tenantId
+                        """)
+                .setParameter("orderId", orderId)
+                .setParameter("tenantId", tenantId)
+                .getResultList();
+        if (results.isEmpty() || results.get(0) == null) return Optional.empty();
+        return Optional.of(results.get(0).toString());
+    }
 }

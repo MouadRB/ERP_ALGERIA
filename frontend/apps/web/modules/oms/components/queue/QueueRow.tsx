@@ -326,13 +326,15 @@ export default function QueueRow({
             label={
               order.riskLevel === 'HIGH'   ? 'Risque élevé'  :
               order.riskLevel === 'MEDIUM' ? 'Risque moyen'  :
-                                             'Risque faible'
+              order.riskLevel === 'LOW'    ? 'Risque faible' :
+                                             'Risque non évalué'
             }
             size="small"
             color={
               order.riskLevel === 'HIGH'   ? 'error'   :
               order.riskLevel === 'MEDIUM' ? 'warning' :
-                                             'success'
+              order.riskLevel === 'LOW'    ? 'success' :
+                                             'default'
             }
             sx={{ fontWeight: 600, fontSize: 10, height: 20 }}
           />

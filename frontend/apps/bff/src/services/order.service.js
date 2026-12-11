@@ -1,9 +1,20 @@
 const env = require('../config/env');
-const { engineFetch } = require('../lib/engineClient');
-const { computeStats } = require('./oms-stats.service');
+const { engineRequest, notAvailableYet } = require('../lib/engineClient');
+const {
+  transformOrder,
+  UI_TO_ENGINE_STATUSES,
+  statsInputsFromEngine,
+  CARRIER_CODES,
+  carrierNameOf,
+  suiviInputsFromEngine,
+  analyticsOrderFromGroup,
+} = require('../transformers/order.transformer');
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const { computeStats, statsFromCounts } = require('./oms-stats.service');
 const { computeQueue } = require('./oms-queue.service');
-const { computeCarrierSuivi } = require('./oms-suivi.service');
-const { computeAnalytics } = require('./oms-analytics.service');
+const { carrierCard, computeCarrierSuivi } = require('./oms-suivi.service');
+const { PERIOD_DAYS, computeAnalytics } = require('./oms-analytics.service');
 
 const mockOrders = () => require('../mocks/oms-orders.mock');
 const pimProducts = () => require('../mocks/pim-products.mock');
@@ -157,25 +168,29 @@ const getOrders = async ({
     return { data, meta: { total, page, pageSize } };
   }
 
-  const params = new URLSearchParams();
-  params.set('page', String(page));
-  params.set('pageSize', String(pageSize));
-  if (status) params.set('status', status);
-  if (carrier) params.set('carrier', carrier);
-  if (wilaya) params.set('wilaya', wilaya);
-  if (search) params.set('search', search);
-  if (dateFrom) params.set('dateFrom', dateFrom);
-  if (dateTo) params.set('dateTo', dateTo);
-  if (typeof codMin === 'number') params.set('codMin', String(codMin));
-  if (typeof codMax === 'number') params.set('codMax', String(codMax));
-  if (riskLevel) params.set('riskLevel', Array.isArray(riskLevel) ? riskLevel.join(',') : riskLevel);
-  if (source) params.set('source', Array.isArray(source) ? source.join(',') : source);
-  if (typeof attempts === 'number') params.set('attempts', String(attempts));
-  if (typeof hasCarrier === 'boolean') params.set('hasCarrier', String(hasCarrier));
+  const unsupported = Object.entries({
+    search, carrier, wilaya, dateFrom, dateTo, codMin, codMax, riskLevel, source, attempts,
+    hasCarrier, customerId, sort: sort === 'date_desc' ? undefined : sort,
+  })
+    .filter(([, v]) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && v.length === 0))
+    .map(([k]) => k);
+  if (unsupported.length) {
+    // Better an explicit refusal than a list that silently ignores the filter.
+    throw notAvailableYet(`Filtre(s) ${unsupported.join(', ')}`);
+  }
 
-  const res = await engineFetch(`${env.engineAUrl}/oms/orders?${params.toString()}`);
-  if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
-  return await res.json();
+  const params = new URLSearchParams({ page: String(page - 1), size: String(pageSize) });
+  if (status) {
+    const engineStatuses = [status].flat().flatMap((s) => UI_TO_ENGINE_STATUSES[s] ?? []);
+    if (engineStatuses.length === 0) return { data: [], meta: { total: 0, page, pageSize } };
+    engineStatuses.forEach((s) => params.append('status', s));
+  }
+
+  const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders?${params}`);
+  return {
+    data: (body.data ?? []).map(transformOrder),
+    meta: { total: body.pagination?.totalElements ?? 0, page, pageSize },
+  };
 };
 
 const getOrderById = async (id) => {
@@ -183,38 +198,55 @@ const getOrderById = async (id) => {
     const order = mockOrders().find((o) => o.id === id);
     return order ?? null;
   }
-  const res = await engineFetch(`${env.engineAUrl}/oms/orders/${id}`);
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
-  return await res.json();
+  if (!UUID_RE.test(id)) return null; // engine ids are UUIDs
+  try {
+    const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders/${id}`);
+    return transformOrder(body.data);
+  } catch (err) {
+    if (err.status === 404) return null;
+    throw err;
+  }
+};
+
+/** Carriers that can be assigned: all of them in mock mode, the enabled ones in engine-a. */
+const getAvailableCarriers = async () => {
+  if (env.useMock) return Object.keys(CARRIER_CODES);
+  const body = await engineRequest(`${env.engineAUrl}/oms/v1/carriers`);
+  return (body.data ?? []).map(carrierNameOf).filter((name) => name in CARRIER_CODES);
 };
 
 const getStats = async () => {
   if (env.useMock) return computeStats(mockOrders());
-  const res = await engineFetch(`${env.engineAUrl}/oms/stats`);
-  if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
-  return await res.json();
+  const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders/stats`);
+  return statsFromCounts(statsInputsFromEngine(body.data));
 };
 
 const getQueue = async () => {
   if (env.useMock) return computeQueue(mockOrders());
-  const res = await engineFetch(`${env.engineAUrl}/oms/queue`);
-  if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
-  return await res.json();
+  throw notAvailableYet('La file OMS');
 };
 
 const getCarrierSuivi = async () => {
   if (env.useMock) return computeCarrierSuivi(mockOrders());
-  const res = await engineFetch(`${env.engineAUrl}/oms/carrier-suivi`);
-  if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
-  return await res.json();
+  const body = await engineRequest(`${env.engineAUrl}/oms/v1/shipments/summary`);
+  const { cards, totalShipments } = suiviInputsFromEngine(body.data);
+  const carriers = Object.fromEntries(
+    Object.entries(cards).map(([name, inputs]) => [name, carrierCard(inputs)]),
+  );
+  return {
+    totalActiveCarriers: Object.values(carriers).filter((c) => c.connected).length,
+    totalShipments,
+    carriers,
+  };
 };
 
 const getAnalytics = async (period = '7d') => {
   if (env.useMock) return computeAnalytics(mockOrders(), period);
-  const res = await engineFetch(`${env.engineAUrl}/oms/analytics?period=${encodeURIComponent(period)}`);
-  if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
-  return await res.json();
+  // First day of the period, as computeAnalytics buckets it (UTC dates).
+  const days = PERIOD_DAYS[period] ?? 7;
+  const from = new Date(Date.now() - (days - 1) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders/analytics?from=${from}`);
+  return computeAnalytics((body.data ?? []).map(analyticsOrderFromGroup), period);
 };
 
 const confirmOrder = async (id, userId) => {
@@ -237,13 +269,9 @@ const confirmOrder = async (id, userId) => {
     return order;
   }
 
-  const res = await engineFetch(`${env.engineAUrl}/oms/orders/${id}/confirm`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ confirmedBy: userId }),
-  });
-  if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
-  return await res.json();
+  if (!UUID_RE.test(id)) return null;
+  const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders/${id}/confirm`, { method: 'POST' });
+  return transformOrder(body.data);
 };
 
 const cancelOrder = async (id, reason, userId) => {
@@ -266,13 +294,13 @@ const cancelOrder = async (id, reason, userId) => {
     return order;
   }
 
-  const res = await engineFetch(`${env.engineAUrl}/oms/orders/${id}/cancel`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ reason, cancelledBy: userId }),
+  if (!UUID_RE.test(id)) return null;
+  const params = new URLSearchParams({ reasonCode: 'OMS_ORDER_CANCELLED_BY_USER' });
+  if (reason) params.set('reasonMessage', reason);
+  const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders/${id}/cancel?${params}`, {
+    method: 'POST',
   });
-  if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
-  return await res.json();
+  return transformOrder(body.data);
 };
 
 const assignCarrier = async (id, carrier, userId) => {
@@ -299,13 +327,12 @@ const assignCarrier = async (id, carrier, userId) => {
     return order;
   }
 
-  const res = await engineFetch(`${env.engineAUrl}/oms/orders/${id}/assign-carrier`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ carrier, assignedBy: userId }),
+  if (!UUID_RE.test(id)) return null;
+  const params = new URLSearchParams({ carrierCode: CARRIER_CODES[carrier] ?? carrier });
+  const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders/${id}/carrier?${params}`, {
+    method: 'POST',
   });
-  if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
-  return await res.json();
+  return transformOrder(body.data);
 };
 
 const createOrder = async (payload) => {
@@ -425,13 +452,7 @@ const createOrder = async (payload) => {
     return order;
   }
 
-  const res = await engineFetch(`${env.engineAUrl}/oms/orders`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
-  return await res.json();
+  throw notAvailableYet('La création de commande depuis le back-office');
 };
 
 const handleReturnAction = async (id, action, payload = {}) => {
@@ -484,19 +505,14 @@ const handleReturnAction = async (id, action, payload = {}) => {
     return { order, newOrder };
   }
 
-  const res = await engineFetch(`${env.engineAUrl}/oms/orders/${id}/return-action`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action, ...payload }),
-  });
-  if (!res.ok) throw new Error(`Engine A error: ${res.status}`);
-  return await res.json();
+  throw notAvailableYet('Les actions retour');
 };
 
 module.exports = {
   getOrders,
   getOrderById,
   getStats,
+  getAvailableCarriers,
   getQueue,
   getCarrierSuivi,
   getAnalytics,

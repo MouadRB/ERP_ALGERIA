@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
+import java.time.Instant;
 
 @Component
 @RequiredArgsConstructor
@@ -38,5 +39,10 @@ public class ReservationRepositoryAdapter implements ReservationRepository {
     @Override
     public List<Reservation> findExpiredSoftReserves() {
         return jpa.findExpiredSoftReserves().stream().map(m::toDomain).toList();
+    }
+
+    @Override
+    public List<String> findOrderIdsWithSoftReserveExpiringBefore(String tenantId, Instant deadline) {
+        return jpa.findOrderIdsWithSoftReserveExpiringBefore(tenantId, deadline);
     }
 }

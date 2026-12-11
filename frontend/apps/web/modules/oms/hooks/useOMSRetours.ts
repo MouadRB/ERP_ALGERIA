@@ -33,9 +33,10 @@ export interface RetourItem {
   carrier: string;
   trackingNumber: string;
   raisonRetour: string;
-  raisonCategory: RaisonCategory;
+  raisonCategory: RaisonCategory | null;   // null: reason code outside the standard categories
   etatReception: string;
   etatReceptionKey: EtatReceptionKey;
+  engineStatus?: string;   // exact engine-a return status in real mode
   returnedAt: string;
   inspectedAt: string | null;
 }
@@ -62,6 +63,8 @@ export interface RetoursLitigesData {
   totalLitiges: number;
   retours: RetourItem[];
   litiges: LitigeItem[];
+  /** false while carrier disputes are not tracked by the back end (real mode). */
+  litigesDisponibles?: boolean;
 }
 
 interface RetoursResponse {

@@ -50,7 +50,8 @@ public class OrderDtoMapper {
                 o.getClosedAt(),
                 o.getUpdatedAt(),
                 o.getRejectionReasonCode(),
-                o.getRejectionReasonMessage()
+                o.getRejectionReasonMessage(),
+                o.getCarrierCode()
         );
     }
 

@@ -35,6 +35,13 @@ const WILAYA_LABELS = {
 
 const PERIOD_DAYS = { today: 1, '7d': 7, '30d': 30, '90d': 90 };
 
+/**
+ * Every function below accepts orders or weighted order groups: a group stands for
+ * `count` identical orders (real mode, aggregated by engine-a); a plain order counts 1.
+ */
+const w = (o) => o.count ?? 1;
+const sumW = (list) => list.reduce((n, o) => n + w(o), 0);
+
 function formatDayLabel(date) {
   return new Intl.DateTimeFormat('fr-FR', {
     day: '2-digit',
@@ -61,9 +68,9 @@ function computeVolumeByDay(orders, period) {
     const key = new Date(o.createdAt).toISOString().slice(0, 10);
     const bucket = byKey.get(key);
     if (!bucket) return;
-    bucket.total += 1;
-    if (CONFIRMED_STATES.includes(o.status)) bucket.confirmees += 1;
-    if (DELIVERED_STATES.includes(o.status)) bucket.livrees += 1;
+    bucket.total += w(o);
+    if (CONFIRMED_STATES.includes(o.status)) bucket.confirmees += w(o);
+    if (DELIVERED_STATES.includes(o.status)) bucket.livrees += w(o);
   });
 
   const data = buckets.map(({ key, ...rest }) => rest);
@@ -99,8 +106,8 @@ function computeByOperator(orders) {
       map.set(o.confirmedBy, { name: o.confirmedBy, appelees: 0, confirmees: 0 });
     }
     const row = map.get(o.confirmedBy);
-    row.appelees += 1;
-    if (CONFIRMED_STATES.includes(o.status)) row.confirmees += 1;
+    row.appelees += w(o);
+    if (CONFIRMED_STATES.includes(o.status)) row.confirmees += w(o);
   });
 
   const data = Array.from(map.values()).map((row) => ({
@@ -120,13 +127,13 @@ function computeByCarrier(orders) {
   const ordersWithCarrier = orders.filter((o) => o.carrier);
   const donut = CARRIERS.map((name) => ({
     name,
-    value: ordersWithCarrier.filter((o) => o.carrier === name).length,
+    value: sumW(ordersWithCarrier.filter((o) => o.carrier === name)),
     color: CARRIER_COLORS[name],
   })).filter((d) => d.value > 0);
 
   const tauxLivraison = CARRIERS.map((name) => {
-    const delivered = orders.filter((o) => o.carrier === name && DELIVERED_STATES.includes(o.status)).length;
-    const failed = orders.filter((o) => o.carrier === name && FAIL_STATES.includes(o.status)).length;
+    const delivered = sumW(orders.filter((o) => o.carrier === name && DELIVERED_STATES.includes(o.status)));
+    const failed = sumW(orders.filter((o) => o.carrier === name && FAIL_STATES.includes(o.status)));
     const total = delivered + failed;
     return {
       name,
@@ -135,7 +142,7 @@ function computeByCarrier(orders) {
     };
   });
 
-  const totalEnvoisActifs = ordersWithCarrier.filter((o) => ['HandedToCarrier', 'OutForDelivery'].includes(o.status)).length;
+  const totalEnvoisActifs = sumW(ordersWithCarrier.filter((o) => ['HandedToCarrier', 'OutForDelivery'].includes(o.status)));
 
   return {
     totalEnvoisActifs,
@@ -148,7 +155,7 @@ function computeByWilaya(orders) {
   const map = new Map();
   orders.forEach((o) => {
     if (!o.wilayaCode) return;
-    map.set(o.wilayaCode, (map.get(o.wilayaCode) ?? 0) + 1);
+    map.set(o.wilayaCode, (map.get(o.wilayaCode) ?? 0) + w(o));
   });
 
   const data = Array.from(map.entries())
@@ -171,7 +178,7 @@ function computeAnnulationReasons(orders) {
   const map = new Map();
   cancelled.forEach((o) => {
     const reason = o.cancelReason || 'Autre';
-    map.set(reason, (map.get(reason) ?? 0) + 1);
+    map.set(reason, (map.get(reason) ?? 0) + w(o));
   });
 
   const palette = ['#C62828', '#FF8A00', '#F9A825', '#0D47A1', '#4A148C', '#2E7D32'];
@@ -181,12 +188,13 @@ function computeAnnulationReasons(orders) {
     color: palette[idx % palette.length],
   }));
 
-  const autoExpire = cancelled.filter(
-    (o) => o.cancelReason && o.cancelReason.toLowerCase().includes('expire'),
-  ).length;
+  // Real mode flags automatic cancellations; mock data only has the reason text.
+  const autoExpire = sumW(cancelled.filter(
+    (o) => o.autoCancelled || (o.cancelReason && o.cancelReason.toLowerCase().includes('expire')),
+  ));
 
   return {
-    totalAnnulations: cancelled.length,
+    totalAnnulations: sumW(cancelled),
     autoExpire,
     data,
   };
@@ -208,4 +216,4 @@ function computeAnalytics(orders, period = '7d') {
   };
 }
 
-module.exports = { computeAnalytics };
+module.exports = { PERIOD_DAYS, computeAnalytics };

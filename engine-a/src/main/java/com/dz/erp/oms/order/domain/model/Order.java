@@ -71,6 +71,9 @@ public class Order {
     private String rejectionReasonCode;
     private String rejectionReasonMessage;
 
+    /** Carrier chosen by an operator before packing, then the carrier actually used once submitted. */
+    private String carrierCode;
+
     // ── Transient — drained by application service after save ──
     private final List<OrderDomainEvent> pendingEvents = new ArrayList<>();
 
@@ -151,14 +154,17 @@ public class Order {
                                      LocalDateTime confirmedAt, LocalDateTime shippedAt,
                                      LocalDateTime deliveredAt, LocalDateTime closedAt,
                                      LocalDateTime updatedAt, long version,
-                                     String rejectionReasonCode, String rejectionReasonMessage) {
-        return new Order(orderId, tenantId, channelCode, externalOrderRef, idempotencyKey, customerId,
+                                     String rejectionReasonCode, String rejectionReasonMessage,
+                                     String carrierCode) {
+        var order = new Order(orderId, tenantId, channelCode, externalOrderRef, idempotencyKey, customerId,
                 status, paymentMethod, currency, subtotalHt, taxTotal, shippingFee, grandTotalTtc,
                 shippingAddress, billingAddress,
                 new ArrayList<>(lines),
                 new ArrayList<>(statusHistory),
                 placedAt, validatedAt, confirmedAt, shippedAt, deliveredAt, closedAt,
                 updatedAt, version, rejectionReasonCode, rejectionReasonMessage);
+        order.carrierCode = carrierCode;
+        return order;
     }
 
     private Order(UUID orderId, String tenantId, String channelCode, String externalOrderRef,
@@ -319,11 +325,25 @@ public class Order {
         transition(OrderStatus.PACKED, OmsEventTypes.ORDER_PACKED, actorUserId, now);
     }
 
-    /** PACKED → SHIPMENT_REQUESTED. Submitted to a carrier. */
-    public void markShipmentRequested(String actorUserId, LocalDateTime now) {
+    /**
+     * Operator choice of carrier, honoured when the order is packed and submitted.
+     * Only while CONFIRMED: from PACKED on, the shipment is (being) submitted. Not a
+     * status transition, so no history row or event; re-assigning is allowed.
+     */
+    public void assignCarrier(String carrierCode, LocalDateTime now) {
+        if (this.status != OrderStatus.CONFIRMED) {
+            throw new IllegalStateException("Cannot assign a carrier in status " + this.status);
+        }
+        this.carrierCode = carrierCode;
+        this.updatedAt = now;
+    }
+
+    /** PACKED → SHIPMENT_REQUESTED. Submitted to {@code carrierCode}, which the order now records. */
+    public void markShipmentRequested(String carrierCode, String actorUserId, LocalDateTime now) {
         if (this.status != OrderStatus.PACKED) {
             throw new IllegalStateException("Cannot request shipment from status " + this.status);
         }
+        this.carrierCode = carrierCode;
         transition(OrderStatus.SHIPMENT_REQUESTED, OmsEventTypes.SHIPMENT_SUBMITTED, actorUserId, now);
     }
 
@@ -484,4 +504,5 @@ public class Order {
     public long getVersion() { return version; }
     public String getRejectionReasonCode() { return rejectionReasonCode; }
     public String getRejectionReasonMessage() { return rejectionReasonMessage; }
+    public String getCarrierCode() { return carrierCode; }
 }

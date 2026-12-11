@@ -25,10 +25,11 @@ export interface Order {
   totalTTC:             number;
   codAmount:            number;
   status:               OrderState;
+  engineStatus?:        string;   // exact engine-a status in real mode (status is the mapped UI state)
   carrier:              string | null;
   deliveryAttempts:     number;
   autoCancelAt:         string | null;
-  riskLevel:            'LOW' | 'MEDIUM' | 'HIGH';
+  riskLevel:            'LOW' | 'MEDIUM' | 'HIGH' | null;   // null: not scored (engine-a has no risk scoring yet)
   fraudScore:           number | null;
   createdBy:            string;
   createdAt:            string;

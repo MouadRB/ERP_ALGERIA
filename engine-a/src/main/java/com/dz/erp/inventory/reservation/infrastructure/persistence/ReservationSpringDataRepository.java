@@ -6,6 +6,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
+import java.time.Instant;
 
 public interface ReservationSpringDataRepository extends JpaRepository<ReservationJpaEntity, String> {
 
@@ -22,4 +23,10 @@ public interface ReservationSpringDataRepository extends JpaRepository<Reservati
             "WHERE r.status = 'ACTIVE' AND r.reservationType = 'SOFT' " +
             "AND r.expiresAt IS NOT NULL AND r.expiresAt < CURRENT_TIMESTAMP")
     List<ReservationJpaEntity> findExpiredSoftReserves();
+
+    @Query("SELECT DISTINCT r.orderId FROM ReservationJpaEntity r " +
+            "WHERE r.tenantId = :tid AND r.status = 'ACTIVE' AND r.reservationType = 'SOFT' " +
+            "AND r.expiresAt IS NOT NULL AND r.expiresAt > CURRENT_TIMESTAMP AND r.expiresAt < :deadline")
+    List<String> findOrderIdsWithSoftReserveExpiringBefore(@Param("tid") String tenantId,
+                                                           @Param("deadline") Instant deadline);
 }

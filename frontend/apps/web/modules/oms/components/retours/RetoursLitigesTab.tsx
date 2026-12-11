@@ -403,7 +403,9 @@ export default function RetoursLitigesTab() {
         <Typography variant="overline" sx={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', color: 'text.secondary' }}>
           {isLoading
             ? <Skeleton variant="text" width={160} />
-            : `LITIGES OUVERTS — ${data?.totalLitiges ?? 0}`}
+            : data?.litigesDisponibles === false
+              ? 'LITIGES OUVERTS'
+              : `LITIGES OUVERTS — ${data?.totalLitiges ?? 0}`}
         </Typography>
       </Box>
 
@@ -416,7 +418,11 @@ export default function RetoursLitigesTab() {
       ) : !data?.litiges?.length ? (
         <Box sx={{ py: 5, textAlign: 'center', borderRadius: 3, border: '1px dashed', borderColor: 'divider' }}>
           <GavelOutlinedIcon sx={{ fontSize: 32, color: 'text.disabled', mb: 1 }} />
-          <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>Aucun litige ouvert.</Typography>
+          <Typography sx={{ color: 'text.secondary', fontSize: 14 }}>
+            {data?.litigesDisponibles === false
+              ? 'Le suivi des litiges transporteurs n’est pas encore disponible.'
+              : 'Aucun litige ouvert.'}
+          </Typography>
         </Box>
       ) : (
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: `repeat(${Math.min(data.litiges.length, 3)}, 1fr)` }, gap: 2.5 }}>

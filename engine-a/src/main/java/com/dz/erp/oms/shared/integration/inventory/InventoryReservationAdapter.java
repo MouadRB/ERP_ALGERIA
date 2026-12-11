@@ -10,6 +10,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
+import java.util.HashSet;
+import java.time.Instant;
+import java.util.Set;
 
 /**
  * In-process adapter from the OMS reservation port to the inventory
@@ -51,5 +54,18 @@ public class InventoryReservationAdapter implements InventoryReservationPort {
     public void release(UUID reservationId) {
         reservationService.releaseReservation(reservationId.toString());
         log.info("Released reservation {}", reservationId);
+    }
+
+    @Override
+    public Set<UUID> ordersWithSoftReservationExpiringBefore(Instant deadline) {
+        var ids = new HashSet<UUID>();
+        for (String id : reservationService.orderIdsWithSoftReserveExpiringBefore(deadline)) {
+            try {
+                ids.add(UUID.fromString(id));
+            } catch (IllegalArgumentException ignored) {
+                // reservation made outside OMS (orderId is a free-form client ref)
+            }
+        }
+        return ids;
     }
 }

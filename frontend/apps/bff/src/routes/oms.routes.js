@@ -8,7 +8,8 @@ const returnsService = require('../services/oms-returns.service');
 const { AppError } = require('../errors/AppError');
 
 const router = express.Router();
-const OMS_ROLES = ['CS_AGENT', 'SUPER_ADMIN'];
+// Same roles engine-a allows to confirm/cancel orders (OmsRoles).
+const OMS_ROLES = ['CS_AGENT', 'SALES_MANAGER', 'SUPER_ADMIN'];
 
 const numberOptional = z.preprocess(
   (v) => (v === undefined || v === null || v === '' ? undefined : Number(v)),
@@ -56,6 +57,18 @@ const returnActionSchema = z.object({
 });
 
 router.get(
+  '/carriers',
+  requireRole(...OMS_ROLES),
+  async (_req, res, next) => {
+    try {
+      res.json({ data: await orderService.getAvailableCarriers() });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.get(
   '/stats',
   requireRole(...OMS_ROLES, 'ANALYST'),
   async (_req, res, next) => {
@@ -96,7 +109,7 @@ router.get(
   requireRole('CS_AGENT', 'SUPER_ADMIN', 'ANALYST'),
   async (_req, res, next) => {
     try {
-      res.json({ data: returnsService.getRetours() });
+      res.json({ data: await returnsService.getRetours() });
     } catch (err) {
       next(err);
     }

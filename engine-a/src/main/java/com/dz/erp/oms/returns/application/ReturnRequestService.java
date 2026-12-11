@@ -22,6 +22,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import com.dz.erp.oms.returns.domain.model.ReturnStatus;
+import java.util.Set;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 
 /**
  * Stage 6 — orchestrates the customer return lifecycle.
@@ -152,6 +157,14 @@ public class ReturnRequestService {
     public ReturnRequest findById(UUID returnId) {
         return returnRepo.findById(AuthContext.currentTenantId(), returnId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.OMS_RETURN_NOT_FOUND, returnId));
+    }
+
+    /** Newest first; {@code statuses} empty or null means all statuses. */
+    @Transactional(readOnly = true)
+    public Page<ReturnRequestResponse> list(Set<ReturnStatus> statuses, int page, int size) {
+        var result = returnRepo.findPage(AuthContext.currentTenantId(), statuses, page, size);
+        return new PageImpl<>(result.returns().stream().map(this::toResponse).toList(),
+                PageRequest.of(page, size), result.total());
     }
 
     public ReturnRequestResponse toResponse(ReturnRequest r) {
