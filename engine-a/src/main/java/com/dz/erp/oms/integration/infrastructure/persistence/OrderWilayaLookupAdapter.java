@@ -24,7 +24,7 @@ public class OrderWilayaLookupAdapter implements OrderWilayaLookupPort {
     @Transactional(readOnly = true)
     public Optional<String> findShippingWilaya(String tenantId, UUID orderId) {
         var results = em.createNativeQuery("""
-                        SELECT shipping_wilaya_code FROM oms_schema.orders
+                        SELECT ship_wilaya_code FROM oms_schema.orders
                         WHERE order_id = :orderId AND tenant_id = :tenantId
                         """)
                 .setParameter("orderId", orderId)
