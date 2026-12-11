@@ -23,10 +23,15 @@ spring:
       password: ${REDIS_PASSWORD:}
       timeout: 2000ms
 
+  # Schema is owned by Flyway (db/migration); Hibernate only checks it matches.
+  flyway:
+    schemas: catalog_schema,inventory_schema,oms_schema,pim_schema,shared_schema
+    default-schema: shared_schema   # where flyway_schema_history lives
+
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     properties:
       hibernate:
         format_sql: true

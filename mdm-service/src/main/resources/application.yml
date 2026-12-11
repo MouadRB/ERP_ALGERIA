@@ -17,12 +17,19 @@ spring:
       maximum-pool-size: 20
       minimum-idle: 5
 
+  # Schema is owned by Flyway (db/migration); Hibernate only checks it matches.
+  # MDM tables live in mdm_schema, apart from Keycloak's tables in the shared database.
+  flyway:
+    schemas: mdm_schema
+    default-schema: mdm_schema
+
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     properties:
       hibernate:
+        default_schema: mdm_schema
         format_sql: true
         jdbc:
           time_zone: Africa/Algiers
