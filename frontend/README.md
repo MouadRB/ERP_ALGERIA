@@ -2,31 +2,21 @@
 
 This repository contains the ERP frontend and supporting packages following the provided architecture.
 
-## Install
+## Install and run
 
 ```bash
 corepack enable
-corepack pnpm install
+pnpm install
+cp apps/web/.env.local.example apps/web/.env.local   # mock mode by default
+pnpm dev                                             # web on :3000, BFF on :4000
 ```
 
-## Run
-
-```bash
-npm run dev
-```
-
-## Environment
-
-Copy the example env file for the web app:
-
-```bash
-copy apps\\web\\.env.local.example apps\\web\\.env.local
-```
+To run against the real backend (Keycloak and the engines), see the root README.md.
 
 ## Structure
 
 - `apps/web`: Next.js 14 App Router frontend
-- `apps/bff`: Node.js/Express BFF placeholder
+- `apps/bff`: Node.js/Express BFF: checks Keycloak tokens, forwards them to the engines, and serves mock data in mock mode
 - `packages/shared`: Shared types, constants, and utilities
 
 ## Adding New Modules

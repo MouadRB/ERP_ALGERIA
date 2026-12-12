@@ -1,3 +1,7 @@
+# LOCAL DEVELOPMENT STACK, not a production setup: Keycloak runs in dev mode,
+# OpenSearch has its security plugin off, and the defaults below are public dev
+# secrets. Every port is published on 127.0.0.1 only. Secrets can be overridden from
+# the environment or a .env file next to this file (see README, "Before production").
 services:
 
   # BACKING INFRASTRUCTURE
@@ -7,10 +11,10 @@ services:
     container_name: erp-postgres
     environment:
       POSTGRES_USER: erp_admin
-      POSTGRES_PASSWORD: local_dev_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_password}
       POSTGRES_DB: erp_db
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -23,7 +27,7 @@ services:
     image: redis:7-alpine
     container_name: erp-redis
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -37,7 +41,7 @@ services:
       - discovery.type=single-node
       - "DISABLE_SECURITY_PLUGIN=true"
     ports:
-      - "9200:9200"
+      - "127.0.0.1:9200:9200"
     volumes:
       - opensearch-data:/usr/share/opensearch/data
 
@@ -49,14 +53,14 @@ services:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://postgres:5432/erp_db
       KC_DB_USERNAME: erp_admin
-      KC_DB_PASSWORD: local_dev_password
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_password}
       KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
       # One public URL for every token, so tokens fetched by services over the compose
       # network (keycloak:8080) carry the same issuer as browser tokens (localhost:8180).
       KC_HOSTNAME_URL: http://localhost:8180
     ports:
-      - "8180:8080"
+      - "127.0.0.1:8180:8080"
     volumes:
       - ../auth/keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
     depends_on:
@@ -72,11 +76,12 @@ services:
       dockerfile: Dockerfile
     container_name: erp-mdm-service
     ports:
-      - "8081:8080"
+      - "127.0.0.1:8081:8080"
     environment:
+      - API_DOCS_ENABLED=true   # local stack only
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/erp_db
       - SPRING_DATASOURCE_USERNAME=erp_admin
-      - SPRING_DATASOURCE_PASSWORD=local_dev_password
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:-local_dev_password}
       # Tokens are issued to browsers at localhost:8180; keys are fetched over the compose network.
       - KEYCLOAK_ISSUER_URI=http://localhost:8180/realms/ferza
       - KEYCLOAK_JWK_SET_URI=http://keycloak:8080/realms/ferza/protocol/openid-connect/certs
@@ -85,7 +90,7 @@ services:
       # Service account for outbox deliveries; dev secret from realm-export.json.
       - OUTBOX_TOKEN_URI=http://keycloak:8080/realms/ferza/protocol/openid-connect/token
       - OUTBOX_CLIENT_ID=ferza-mdm-service
-      - OUTBOX_CLIENT_SECRET=dev-only-ferza-mdm-service-secret-change-me
+      - OUTBOX_CLIENT_SECRET=${MDM_SERVICE_CLIENT_SECRET:-dev-only-ferza-mdm-service-secret-change-me}
     depends_on:
       postgres:
         condition: service_healthy
@@ -96,16 +101,19 @@ services:
       dockerfile: Dockerfile
     container_name: erp-engine-a
     ports:
-      - "8082:8080"
+      - "127.0.0.1:8082:8080"
     environment:
+      - API_DOCS_ENABLED=true   # local stack only
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/erp_db
       - SPRING_DATASOURCE_USERNAME=erp_admin
-      - SPRING_DATASOURCE_PASSWORD=local_dev_password
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:-local_dev_password}
       # Tokens are issued to browsers at localhost:8180; keys are fetched over the compose network.
       - KEYCLOAK_ISSUER_URI=http://localhost:8180/realms/ferza
       - KEYCLOAK_JWK_SET_URI=http://keycloak:8080/realms/ferza/protocol/openid-connect/certs
       - KEYCLOAK_AUDIENCE=ferza-api
       - MDM_BASE_URL=http://mdm-service:8080
+      - OMS_BASE_URL=http://localhost:8080       # engine-a calling its own OMS module
+      - APP_PIM_BASE_URL=http://localhost:8080   # ... and its own PIM module
       - OMS_MDM_BASE_URL=http://mdm-service:8080
       - REDIS_HOST=redis
       - OMS_OPENSEARCH_HOST=opensearch
@@ -113,7 +121,7 @@ services:
       # Service account for outbox deliveries; dev secret from realm-export.json.
       - OUTBOX_TOKEN_URI=http://keycloak:8080/realms/ferza/protocol/openid-connect/token
       - OUTBOX_CLIENT_ID=ferza-engine-a
-      - OUTBOX_CLIENT_SECRET=dev-only-ferza-engine-a-secret-change-me
+      - OUTBOX_CLIENT_SECRET=${ENGINE_A_CLIENT_SECRET:-dev-only-ferza-engine-a-secret-change-me}
     depends_on:
       postgres:
         condition: service_healthy
@@ -128,7 +136,7 @@ services:
       dockerfile: Dockerfile
     container_name: erp-engine-b
     ports:
-      - "8083:8080"
+      - "127.0.0.1:8083:8080"
     environment:
       - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=erp_db;Username=erp_admin;Password=local_dev_password;
       - MdmService__BaseUrl=http://mdm-service:8080
@@ -147,7 +155,7 @@ services:
       dockerfile: apps/bff/Dockerfile
     container_name: erp-bff
     ports:
-      - "4000:4000"
+      - "127.0.0.1:4000:4000"
     environment:
       - USE_MOCK=false
       - ENGINE_A_URL=http://engine-a:8080
@@ -172,7 +180,7 @@ services:
         NEXT_PUBLIC_KEYCLOAK_CLIENT_ID: ferza-web
     container_name: erp-web
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       - bff
 

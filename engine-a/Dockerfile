@@ -11,7 +11,10 @@ WORKDIR /app
 
 COPY --from=build /app/target/*.jar app.jar
 
-# The jar defaults to 8081 for local runs next to mdm-service; containers use 8080.
+# The jar defaults to its Compose host port for local runs; containers use 8080.
 ENV SERVER_PORT=8080
+# Run as an unprivileged user, not root.
+RUN groupadd --system app && useradd --system --gid app --no-create-home app
+USER app
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
