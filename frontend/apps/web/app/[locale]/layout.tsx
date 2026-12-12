@@ -9,9 +9,10 @@ export default async function RootLayout({
   params,
 }: {
   children: React.ReactNode;
-  params: { locale: 'fr' | 'ar' };
+  // Next.js 15: route params arrive as a Promise.
+  params: Promise<{ locale: string }>;
 }) {
-  const { locale } = params;
+  const { locale } = await params;
   let messages: Record<string, string>;
 
   try {

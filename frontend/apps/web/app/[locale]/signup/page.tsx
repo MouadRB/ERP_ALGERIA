@@ -1,11 +1,13 @@
 import { Box, Button, Paper, Typography } from "@mui/material";
 import Link from "next/link";
 
-export default function SignupPage({
+// Next.js 15: route params arrive as a Promise.
+export default async function SignupPage({
   params
 }: {
-  params: { locale: "fr" | "ar" };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   return (
     <Box
       sx={{
@@ -35,7 +37,7 @@ export default function SignupPage({
         </Typography>
         <Button
           component={Link}
-          href={`/${params.locale}/login`}
+          href={`/${locale}/login`}
           variant="contained"
           sx={{
             backgroundColor: "#4D3C8B",

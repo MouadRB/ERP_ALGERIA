@@ -10,31 +10,33 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@emotion/cache": "^11.11.0",
     "@emotion/react": "^11.11.4",
     "@emotion/styled": "^11.11.5",
     "@ferza/shared": "workspace:*",
     "@mui/icons-material": "^5.15.15",
     "@mui/material": "^5.15.15",
+    "@mui/material-nextjs": "^5.18.0",
     "@mui/system": "^5.18.0",
-    "@mui/x-data-grid": "^6.19.6",
-    "@mui/x-date-pickers": "^6.19.6",
+    "@mui/x-data-grid": "^7.29.13",
+    "@mui/x-date-pickers": "^7.29.4",
     "@tanstack/react-query": "^5.59.0",
-    "axios": "^1.6.8",
-    "jspdf": "^2.5.2",
-    "jspdf-autotable": "^3.8.4",
-    "next": "^14.2.5",
+    "axios": "^1.22.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "next": "^15.5.29",
     "next-intl": "^3.12.2",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "recharts": "^2.12.7",
-    "xlsx": "^0.18.5"
+    "xlsx": "file:../../vendor/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@types/node": "^20.12.12",
-    "@types/react": "^18.2.66",
-    "@types/react-dom": "^18.2.22",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^8.57.0",
-    "eslint-config-next": "^14.2.5",
+    "eslint-config-next": "^15.5.29",
     "typescript": "^5.6.3"
   }
 }

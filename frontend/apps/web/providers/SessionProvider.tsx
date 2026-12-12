@@ -3,7 +3,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { FerzaSession } from '@/lib/session';
 import { getMockSession, isMockMode } from '@/lib/session';
-import { getTokenClaims, rolesFromClaims } from '@/lib/authTokens';
+import { clearTokens, getTokenClaims, rolesFromClaims } from '@/lib/authTokens';
+import { isPublicPath } from '@/lib/publicPaths';
 
 /** Builds the display session from the Keycloak access token (real mode). */
 const sessionFromToken = (): FerzaSession | null => {
@@ -45,9 +46,20 @@ export default function SessionProvider({
 
   useEffect(() => {
     if (mock) return;
-    setTokenSession(sessionFromToken());
+    const current = sessionFromToken();
+    // The ferza_session marker cookie is shared by every tab, but tokens are kept per
+    // tab (sessionStorage). A tab opened with the marker and no tokens would render
+    // signed out: drop the stale marker and go to login instead.
+    const { pathname } = window.location;
+    if (!current && !initialSession && !isPublicPath(pathname)) {
+      clearTokens();
+      const locale = pathname.split('/')[1] || 'fr';
+      window.location.replace(`/${locale}/login`);
+      return;
+    }
+    setTokenSession(current);
     setIsLoading(false);
-  }, [mock]);
+  }, [mock, initialSession]);
 
   const session = mock ? getMockSession() : tokenSession ?? initialSession;
 

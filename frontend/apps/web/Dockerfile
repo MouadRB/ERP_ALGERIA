@@ -8,6 +8,8 @@ WORKDIR /repo
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 # The root postinstall hook runs scripts/postinstall.js.
 COPY scripts scripts
+# xlsx comes from this tarball (pinned by hash in the lockfile), not from a CDN.
+COPY vendor vendor
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
 RUN pnpm install --frozen-lockfile --filter @ferza/web...
@@ -28,7 +30,14 @@ ENV NEXT_PUBLIC_USE_MOCK=$NEXT_PUBLIC_USE_MOCK \
     NEXT_TELEMETRY_DISABLED=1
 RUN pnpm --filter @ferza/web build
 
-ENV NODE_ENV=production
-WORKDIR /repo/apps/web
+# Runtime: only Next.js's standalone server (the files it actually uses), not the
+# workspace's node_modules. Runs as the unprivileged "node" user.
+FROM node:20-alpine AS runtime
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
+WORKDIR /app
+COPY --from=build --chown=node:node /repo/apps/web/.next/standalone ./
+COPY --from=build --chown=node:node /repo/apps/web/.next/static ./apps/web/.next/static
+COPY --from=build --chown=node:node /repo/apps/web/public ./apps/web/public
+USER node
 EXPOSE 3000
-CMD ["node_modules/.bin/next", "start", "-p", "3000"]
+CMD ["node", "apps/web/server.js"]

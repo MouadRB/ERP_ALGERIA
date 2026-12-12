@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isPublicPath } from '@/lib/publicPaths';
 
 const locales = ['fr', 'ar'];
-const PUBLIC_PATHS = ['/login', '/auth/callback', '/403', '/404'];
 
 export function middleware(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
@@ -31,12 +31,8 @@ export function middleware(request: NextRequest): NextResponse {
   const useMock = process.env.NEXT_PUBLIC_USE_MOCK === 'true';
   if (!useMock) {
     const locale = pathname.split('/')[1];
-    const pathWithoutLocale = pathname.replace(`/${locale}`, '');
-    const isPublicPath = PUBLIC_PATHS.some(
-      (p) => pathWithoutLocale === p || pathWithoutLocale.startsWith(`${p}/`),
-    );
 
-    if (!isPublicPath) {
+    if (!isPublicPath(pathname)) {
       // Only a "logged in" marker for redirecting to the login page. It is not a
       // security check: the BFF verifies the Keycloak token on every request.
       const session = request.cookies.get('ferza_session');

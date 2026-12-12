@@ -69,7 +69,7 @@ function InfoBlock({ icon, label, value, sub, chip }: { icon: React.ReactNode; l
   return (
     <Paper elevation={0} sx={{ flex: 1, minWidth: 200, border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 2 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1, color: 'text.secondary' }}>
-        {React.cloneElement(icon as React.ReactElement, { sx: { fontSize: 16 } })}
+        {React.cloneElement(icon as React.ReactElement<{ sx?: object }>, { sx: { fontSize: 16 } })}
         <Typography sx={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</Typography>
       </Box>
       {chip ? (

@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
 
-export default function LocaleRootPage({
+// Next.js 15: route params arrive as a Promise.
+export default async function LocaleRootPage({
   params
 }: {
-  params: { locale: "fr" | "ar" };
+  params: Promise<{ locale: string }>;
 }) {
-  redirect(`/${params.locale}/login`);
+  const { locale } = await params;
+  redirect(`/${locale}/login`);
 }

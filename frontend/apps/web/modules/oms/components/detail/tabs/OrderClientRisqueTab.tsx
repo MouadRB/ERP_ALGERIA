@@ -129,7 +129,7 @@ export default function OrderClientRisqueTab({ order }: OrderClientRisqueTabProp
 function InfoRow({ icon, label, value, bold, mono }: { icon: React.ReactNode; label: string; value: string; bold?: boolean; mono?: boolean }) {
   return (
     <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
-      {React.cloneElement(icon as React.ReactElement, { sx: { fontSize: 16, color: 'text.secondary', mt: 0.25 } })}
+      {React.cloneElement(icon as React.ReactElement<{ sx?: object }>, { sx: { fontSize: 16, color: 'text.secondary', mt: 0.25 } })}
       <Box>
         <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>{label}</Typography>
         <Typography sx={{ fontSize: 13, fontWeight: bold ? 700 : 400, ...(mono && { fontFamily: 'JetBrains Mono, monospace' }) }}>

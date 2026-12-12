@@ -8,5 +8,10 @@
     "lint": "pnpm --filter @ferza/web lint",
     "typecheck": "pnpm -r run typecheck",
     "postinstall": "node scripts/postinstall.js"
+  },
+  "pnpm": {
+    "overrides": {
+      "postcss@<8.5.18": "^8.5.18"
+    }
   }
 }

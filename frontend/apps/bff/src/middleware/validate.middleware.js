@@ -12,7 +12,7 @@ const validate = (schema) => {
     const result = schema.safeParse(req.body);
 
     if (!result.success) {
-      const firstError = result.error.errors[0];
+      const firstError = result.error.issues[0];
       return next(
         new AppError(
           'VALIDATION_ERROR',
@@ -36,7 +36,7 @@ const validateQuery = (schema) => {
     const result = schema.safeParse(req.query);
 
     if (!result.success) {
-      const firstError = result.error.errors[0];
+      const firstError = result.error.issues[0];
       return next(
         new AppError(
           'VALIDATION_ERROR',
