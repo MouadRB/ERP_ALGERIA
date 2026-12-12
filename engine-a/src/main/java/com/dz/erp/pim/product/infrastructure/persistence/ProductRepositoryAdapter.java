@@ -39,7 +39,7 @@ public class ProductRepositoryAdapter implements ProductRepository {
 
     @Override
     public Page<Product> search(String s, String cat, ProductStatus st, String sup, String tid, Pageable p) {
-        return jpa.search(s, cat, st != null ? st.name() : null, sup, tid, p).map(m::toDomain);
+        return jpa.search(s, cat, st, sup, tid, p).map(m::toDomain);
     }
 
     @Override

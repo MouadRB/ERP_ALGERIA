@@ -8,12 +8,12 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.0</version>
+        <version>4.0.10</version>
         <relativePath/>
     </parent>
 
     <groupId>com.erp</groupId>
-    <artifactId>engine-a</artifactId>
+    <artifactId>integration-hub</artifactId>
     <version>0.1.0-SNAPSHOT</version>
 
     <properties>

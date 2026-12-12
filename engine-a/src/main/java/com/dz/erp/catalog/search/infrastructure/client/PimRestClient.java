@@ -22,7 +22,7 @@ public class PimRestClient implements PimDataPort {
 
     private final RestClient rest;
 
-    public PimRestClient(@Value("${app.pim.base-url:http://localhost:8081}") String baseUrl) {
+    public PimRestClient(@Value("${app.pim.base-url:http://localhost:8082}") String baseUrl) {
         this.rest = RestClient.builder().baseUrl(baseUrl).build();
     }
 

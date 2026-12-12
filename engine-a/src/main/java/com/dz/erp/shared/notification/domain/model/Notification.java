@@ -18,7 +18,6 @@ public class Notification {
     private final Map<String, String> params;
     private final String referenceId;
     private final String referenceType;
-    private boolean read;
     private final Instant occurredAt;
 
     public Notification(String tenantId, String targetRole, String module, String eventType,
@@ -34,7 +33,6 @@ public class Notification {
         this.params = params;
         this.referenceId = referenceId;
         this.referenceType = referenceType;
-        this.read = false;
         this.occurredAt = Instant.now();
     }
 

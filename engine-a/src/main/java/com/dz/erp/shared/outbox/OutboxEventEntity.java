@@ -48,7 +48,7 @@ public class OutboxEventEntity {
     private Instant createdAt;
     private Instant publishedAt;
 
-    public OutboxEventEntity(String aggregateType, String aggregateId,
+    public OutboxEventEntity(String tenantId, String aggregateType, String aggregateId,
                              String eventType, String payload, String targetName) {
         this.id = UUID.randomUUID();
         this.eventId = UUID.randomUUID();
@@ -56,7 +56,7 @@ public class OutboxEventEntity {
         this.aggregateId = aggregateId;
         this.eventType = eventType;
         this.eventVersion = 1;
-        this.tenantId = "default";
+        this.tenantId = tenantId;
         this.payload = payload;
         this.targetName = targetName;
         this.status = OutboxStatus.NEW;

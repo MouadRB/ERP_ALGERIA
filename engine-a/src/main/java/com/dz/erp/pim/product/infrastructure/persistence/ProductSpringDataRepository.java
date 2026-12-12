@@ -38,7 +38,7 @@ public interface ProductSpringDataRepository extends JpaRepository<ProductJpaEnt
                     "AND (:supplier IS NULL OR p.supplierCode = :supplier)"
     )
     Page<ProductJpaEntity> search(@Param("search") String s, @Param("cat") String cat,
-                                  @Param("status") String st, @Param("supplier") String sup,
+                                  @Param("status") ProductStatus st, @Param("supplier") String sup,
                                   @Param("tid") String tid, Pageable p);
 
     long countByStatusAndTenantId(ProductStatus status, String tenantId);

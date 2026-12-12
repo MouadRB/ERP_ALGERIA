@@ -6,8 +6,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
 @EnableScheduling
-public class EngineAApplication {
+public class MdmServiceApplication {
     public static void main(String[] args) {
-        SpringApplication.run(EngineAApplication.class, args);
+        SpringApplication.run(MdmServiceApplication.class, args);
     }
 }

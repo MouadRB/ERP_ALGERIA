@@ -110,6 +110,7 @@ public class Order {
         if (customerId == null || customerId.isBlank()) throw new IllegalArgumentException("customerId is required");
         if (lines == null || lines.isEmpty()) throw new IllegalArgumentException("at least one order line is required");
         if (shippingAddress == null) throw new IllegalArgumentException("shippingAddress is required");
+        OrderTotals.verify(subtotalHt, taxTotal, shippingFee, grandTotalTtc, lines);
 
         UUID orderId = UUID.randomUUID();
         Address billing = (billingAddress != null) ? billingAddress : shippingAddress;

@@ -39,7 +39,5 @@ public class NotificationJpaEntity {
     @Column(length = 30)
     private String referenceType;
     @Column(nullable = false)
-    private boolean read;
-    @Column(nullable = false)
     private Instant occurredAt;
 }

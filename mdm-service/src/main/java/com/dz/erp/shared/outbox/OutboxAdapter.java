@@ -1,5 +1,7 @@
 package com.dz.erp.shared.outbox;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.dz.erp.shared.security.TenantContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -32,13 +34,31 @@ public class OutboxAdapter implements OutboxPort {
             return;
         }
 
+        String tenant = tenantOf(payload);
         for (var target : targets) {
             if (target.accepts(eventType)) {
                 repository.save(new OutboxEventEntity(
-                        aggregateType, aggregateId, eventType, payload, target.getName()));
+                        tenant, aggregateType, aggregateId, eventType, payload, target.getName()));
                 log.debug("Outbox entry created: {} → {} (url: {})",
                         eventType, target.getName(), target.urlFor(eventType));
             }
         }
+    }
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    /**
+     * The event's own tenant. Scheduled jobs publish events for every tenant from one
+     * thread, so the thread's TenantContext is not the event's tenant; domain events
+     * carry a {@code tenantId}. Falls back to the current context for payloads without one.
+     */
+    static String tenantOf(String payload) {
+        try {
+            var node = JSON.readTree(payload).get("tenantId");
+            if (node != null && node.isTextual() && !node.asText().isBlank()) return node.asText();
+        } catch (Exception e) {
+            log.debug("Outbox payload is not a JSON object with tenantId: {}", e.getMessage());
+        }
+        return TenantContext.getTenantId();
     }
 }

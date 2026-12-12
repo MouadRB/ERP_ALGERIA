@@ -1,5 +1,9 @@
 package com.dz.erp.shared.notification.application;
 
+import com.dz.erp.shared.exception.BusinessException;
+import com.dz.erp.shared.exception.ErrorCode;
+import java.util.HashSet;
+import java.util.Set;
 import com.dz.erp.shared.notification.application.dto.*;
 import com.dz.erp.shared.notification.domain.model.Notification;
 import com.dz.erp.shared.notification.infrastructure.persistence.*;
@@ -33,50 +37,50 @@ public class NotificationService {
         e.setParams(n.getParams());
         e.setReferenceId(n.getReferenceId());
         e.setReferenceType(n.getReferenceType());
-        e.setRead(false);
         e.setOccurredAt(n.getOccurredAt());
         repo.save(e);
     }
 
     @Transactional(readOnly = true)
     public Page<NotificationResponse> getForCurrentUser(Boolean unread, int page, int size) {
+        var user = AuthContext.currentUser();
         var tid = AuthContext.currentTenantId();
-        var roles = AuthContext.currentUser().roles();
-        var pageable = PageRequest.of(page, size, Sort.by("occurredAt").descending());
-        Page<NotificationJpaEntity> result;
-        if (Boolean.TRUE.equals(unread)) {
-            result = repo.findByTenantIdAndTargetRoleInAndReadOrderByOccurredAtDesc(tid, roles, false, pageable);
-        } else {
-            result = repo.findByTenantIdAndTargetRoleInOrderByOccurredAtDesc(tid, roles, pageable);
-        }
-        return result.map(this::toResponse);
+        if (user.roles().isEmpty()) return Page.empty(PageRequest.of(page, size));
+        var result = repo.findVisible(tid, user.roles(), user.userId(), Boolean.TRUE.equals(unread),
+                PageRequest.of(page, size));
+        var ids = result.map(NotificationJpaEntity::getNotificationId).getContent();
+        Set<String> readIds = ids.isEmpty() ? Set.of() : new HashSet<>(repo.findReadIds(user.userId(), ids));
+        return result.map(e -> toResponse(e, readIds.contains(e.getNotificationId())));
     }
 
     @Transactional(readOnly = true)
     public UnreadCountResponse countUnread() {
-        var tid = AuthContext.currentTenantId();
-        var roles = AuthContext.currentUser().roles();
-        return new UnreadCountResponse(repo.countByTenantIdAndTargetRoleInAndRead(tid, roles, false));
+        var user = AuthContext.currentUser();
+        if (user.roles().isEmpty()) return new UnreadCountResponse(0);
+        return new UnreadCountResponse(
+                repo.countVisible(AuthContext.currentTenantId(), user.roles(), user.userId(), true));
     }
 
+    /** Marks it read for the caller only, and only if it is in the caller's tenant and roles. */
     @Transactional
     public void markRead(String notificationId) {
-        repo.findById(notificationId).ifPresent(e -> {
-            e.setRead(true);
-            repo.save(e);
-        });
+        var user = AuthContext.currentUser();
+        var visible = !user.roles().isEmpty() && repo.findByNotificationIdAndTenantIdAndTargetRoleIn(
+                notificationId, AuthContext.currentTenantId(), user.roles()).isPresent();
+        if (!visible) throw new BusinessException(ErrorCode.NOTIFICATION_NOT_FOUND, notificationId);
+        repo.markRead(notificationId, user.userId());
     }
 
     @Transactional
     public void markAllRead() {
-        var tid = AuthContext.currentTenantId();
-        var roles = AuthContext.currentUser().roles();
-        repo.markAllRead(tid, roles);
+        var user = AuthContext.currentUser();
+        if (user.roles().isEmpty()) return;
+        repo.markAllRead(AuthContext.currentTenantId(), user.roles(), user.userId());
     }
 
-    private NotificationResponse toResponse(NotificationJpaEntity e) {
+    private NotificationResponse toResponse(NotificationJpaEntity e, boolean read) {
         return new NotificationResponse(e.getNotificationId(), e.getModule(), e.getEventType(),
                 e.getTitleKey(), e.getBodyKey(), e.getParams(), e.getReferenceId(), e.getReferenceType(),
-                e.isRead(), e.getOccurredAt());
+                read, e.getOccurredAt());
     }
 }

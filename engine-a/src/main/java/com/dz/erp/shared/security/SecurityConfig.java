@@ -35,12 +35,15 @@ public class SecurityConfig {
                         .jwtAuthenticationConverter(KeycloakJwt::toAuthentication)))
                 .addFilterAfter(new TenantContextFilter(), BearerTokenAuthenticationFilter.class)
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers("/actuator/**", "/v3/api-docs/**",
-                                "/swagger-ui/**",
-                                "/swagger-ui.html",
-                                "/actuator/**",
-                                "/oms/v1/carriers/webhook/**").permitAll()
-
+                        // Liveness and build info only; metrics show request paths, pool
+                        // state and JVM figures, so they need an administrator.
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
+                        .requestMatchers("/actuator/**").hasRole("SUPER_ADMIN")
+                        // API docs exist only when API_DOCS_ENABLED=true (springdoc config);
+                        // when they are on, a browser must be able to load them.
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        // Carriers sign their webhooks; the controller verifies the signature.
+                        .requestMatchers("/oms/v1/carriers/webhook/**").permitAll()
                         .anyRequest().authenticated())
                 .build();
     }

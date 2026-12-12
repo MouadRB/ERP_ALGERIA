@@ -14,7 +14,7 @@ import java.util.*;
 public class OmsRestClient implements OmsClient {
     private final RestClient rest;
 
-    public OmsRestClient(@Value("${app.oms.base-url:http://localhost:8082/api}") String baseUrl) {
+    public OmsRestClient(@Value("${app.oms.base-url:http://localhost:8082}") String baseUrl) {
         this.rest = RestClient.builder().baseUrl(baseUrl).build();
     }
 

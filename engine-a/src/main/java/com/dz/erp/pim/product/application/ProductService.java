@@ -277,7 +277,8 @@ public class ProductService {
 
     @Transactional(readOnly = true)
     public ProductResponse getBySku(String skuCode) {
-        return mapper.toResponse(repo.findBySkuCode(skuCode, AuthContext.currentTenantId()).orElse(null));
+        return mapper.toResponse(repo.findBySkuCode(skuCode, AuthContext.currentTenantId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND, skuCode)));
     }
 
     @Transactional(readOnly = true)

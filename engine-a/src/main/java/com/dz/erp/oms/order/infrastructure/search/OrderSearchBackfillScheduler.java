@@ -37,7 +37,7 @@ public class OrderSearchBackfillScheduler {
     @Scheduled(fixedDelayString = "${oms.search.backfill.fixed-delay-ms:300000}")
     @Transactional(readOnly = true)
     public void run() {
-        var prev = TenantContext.getTenantId();
+        var prev = TenantContext.peek();
         TenantContext.setTenantId(tenant);
         try {
             var orders = orderRepo.findRecent(tenant, 0, batchSize);
@@ -48,7 +48,8 @@ public class OrderSearchBackfillScheduler {
         } catch (Exception ex) {
             log.warn("OMS search backfill run failed: {}", ex.getMessage());
         } finally {
-            TenantContext.setTenantId(prev);
+            if (prev != null) TenantContext.setTenantId(prev);
+            else TenantContext.clear();
         }
     }
 }

@@ -1,18 +1,24 @@
+# Outside Docker, each service defaults to the host port Compose publishes it on:
+# mdm-service 8081, engine-a 8082, engine-b 8083. Containers set SERVER_PORT=8080.
 server:
-  port: 8080
-
+  port: 8081
 
 spring:
+  # Leave null fields out of JSON responses. Dates are ISO-8601 strings by default
+  # in Jackson 3 (Spring Boot 4), so they need no setting.
+  jackson:
+    default-property-inclusion: non_null
   application:
-    name: erp
+    name: mdm-service
   threads:
     virtual:
       enabled: true
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/ERP
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:2004}
+    # Defaults match the local docker-compose database (dev credentials only).
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/erp_db}
+    username: ${DB_USERNAME:erp_admin}
+    password: ${DB_PASSWORD:local_dev_password}
     hikari:
       maximum-pool-size: 20
       minimum-idle: 5
@@ -33,12 +39,6 @@ spring:
         format_sql: true
         jdbc:
           time_zone: Africa/Algiers
-
-
-jackson:
-    default-property-inclusion: non_null
-    serialization:
-      write-dates-as-timestamps: false
 
 app:
   security:
@@ -64,13 +64,18 @@ app:
       client-secret: ${OUTBOX_CLIENT_SECRET:}
 
     # ── Each target has a routes map: eventType → url ──
+    dead-retention-days: ${OUTBOX_DEAD_RETENTION_DAYS:30}
     targets:
+      # engine-b is not built yet: OUTBOX_ENGINE_B_ENABLED=false stops queueing events
+      # that can only end up DEAD.
       - name: engine-b
+        enabled: ${OUTBOX_ENGINE_B_ENABLED:true}
         routes:
           # Base URLs come from the environment: localhost only works outside containers.
           DEFAULT: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/events/ingest"
 
       - name: engine-b-crm
+        enabled: ${OUTBOX_ENGINE_B_ENABLED:true}
         routes:
           SKU_REGISTERED: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/mdm/skus/registered"
           SKU_ACTIVATED: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/mdm/skus/activated"
@@ -82,6 +87,13 @@ app:
       #     ORDER_CREATED: https://pay.example.com/webhooks/orders
       #     ORDER_CANCELLED: https://pay.example.com/webhooks/cancellations
 
+# API docs and Swagger UI: off unless API_DOCS_ENABLED=true (set in the dev compose stack).
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
+
 management:
   endpoints:
     web:
@@ -90,6 +102,7 @@ management:
 
 logging:
   level:
-    com.dz.erp: DEBUG
+    # INFO by default; set APP_LOG_LEVEL=DEBUG when investigating locally.
+    com.dz.erp: ${APP_LOG_LEVEL:INFO}
   pattern:
     console: "%d{ISO8601} [%thread] %-5level [%X{traceId:-}] %logger{36} - %msg%n"

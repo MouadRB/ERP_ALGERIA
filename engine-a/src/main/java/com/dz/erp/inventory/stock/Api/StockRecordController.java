@@ -7,7 +7,7 @@ import com.dz.erp.inventory.stock.domain.model.StockStatus;
 import com.dz.erp.shared.api.ApiResult;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
+import java.util.List;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -21,11 +21,12 @@ public class StockRecordController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','INVENTORY_MANAGER','WAREHOUSE_OPERATOR')")
-    public ApiResult<Page<StockRecordResponse>> search(
+    public ApiResult<List<StockRecordResponse>> search(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) StockStatus status,
             Pageable pageable) {
-        return ApiResult.ok(stockRecordService.search(search, status, pageable), "stock.list");
+        // Same paged shape as the other list endpoints: data[] plus pagination.
+        return ApiResult.paged(stockRecordService.search(search, status, pageable));
     }
 
     @GetMapping("/{id}")

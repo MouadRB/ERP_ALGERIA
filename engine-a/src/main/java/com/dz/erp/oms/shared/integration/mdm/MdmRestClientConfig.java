@@ -19,7 +19,7 @@ public class MdmRestClientConfig {
 
     @Bean("omsMdmRestClient")
     public RestClient omsMdmRestClient(
-            @Value("${oms.mdm.base-url:http://localhost:8080}") String baseUrl,
+            @Value("${oms.mdm.base-url:http://localhost:8081}") String baseUrl,
             @Value("${oms.mdm.connect-timeout-ms:1000}") long connectMs,
             @Value("${oms.mdm.read-timeout-ms:2000}") long readMs) {
         var factory = new SimpleClientHttpRequestFactory();

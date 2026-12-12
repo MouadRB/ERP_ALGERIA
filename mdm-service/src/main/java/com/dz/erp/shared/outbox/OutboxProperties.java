@@ -14,7 +14,7 @@ import java.util.Map;
  * Reads targets from application.yml.
  * <p>
  * Each target has a routes map: eventType → url.
- * Use "*" as a key to catch all events not explicitly listed.
+ * Use "DEFAULT" as a key to catch all events not explicitly listed.
  * <p>
  * Example:
  * <p>
@@ -23,7 +23,7 @@ import java.util.Map;
  * targets:
  * - name: engine-b
  * routes:
- * "*": http://localhost:8082/api/events/ingest
+ * DEFAULT: http://localhost:8082/api/events/ingest
  * <p>
  * - name: payment-gateway
  * routes:
@@ -47,6 +47,8 @@ public class OutboxProperties {
     private int retryMax = 3;
     private long timeoutMs = 5000;
     private List<Target> targets = new ArrayList<>();
+    /** DEAD events (retries used up) are kept this long for diagnosis, then deleted. */
+    private int deadRetentionDays = 30;
     private Auth auth = new Auth();
 
     /**
@@ -79,18 +81,20 @@ public class OutboxProperties {
     public static class Target {
         private String name;
         private Map<String, String> routes = new HashMap<>();  // eventType → url
+        /** false: no events are queued for this target (e.g. a receiver that does not exist yet). */
+        private boolean enabled = true;
 
         /**
          * Does this target want this event type?
-         * Match if: exact key exists OR "*" wildcard exists.
+         * Match if: exact key exists OR a "DEFAULT" route exists.
          */
         public boolean accepts(String eventType) {
-            return routes.containsKey(eventType) || routes.containsKey("DEFAULT");
+            return enabled && routes.containsKey(eventType) || routes.containsKey("DEFAULT");
         }
 
         /**
          * Get the URL for this event type.
-         * Exact match first, then "*" fallback, then null.
+         * Exact match first, then the "DEFAULT" route, then null.
          */
         public String urlFor(String eventType) {
             String url = routes.get(eventType);

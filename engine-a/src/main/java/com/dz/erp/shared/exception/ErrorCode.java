@@ -9,6 +9,7 @@ public enum ErrorCode {
 
     // ── Product ──
     PRODUCT_NOT_FOUND("product.not.found", HttpStatus.NOT_FOUND),
+    NOTIFICATION_NOT_FOUND("notification.not.found", HttpStatus.NOT_FOUND),
     PRODUCT_DUPLICATE_SKU("product.duplicate.sku", HttpStatus.CONFLICT),
     PRODUCT_INVALID_TRANSITION("product.invalid.transition", HttpStatus.UNPROCESSABLE_ENTITY),
     PRODUCT_SOD_VIOLATION("product.sod.violation", HttpStatus.FORBIDDEN),
@@ -117,6 +118,7 @@ public enum ErrorCode {
     OMS_ORDER_NOT_FOUND("oms.order.not.found", HttpStatus.NOT_FOUND),
     OMS_ORDER_DUPLICATE_IDEMPOTENCY("oms.order.duplicate.idempotency", HttpStatus.OK),
     OMS_ORDER_INVALID_STATE("oms.order.invalid.state", HttpStatus.CONFLICT),
+    OMS_ORDER_TOTALS_MISMATCH("oms.order.totals.mismatch", HttpStatus.UNPROCESSABLE_ENTITY),
     OMS_CHANNEL_INACTIVE("oms.channel.inactive", HttpStatus.UNPROCESSABLE_ENTITY),
     OMS_PRODUCT_NOT_PUBLISHED_ON_CHANNEL("oms.product.not.published.on.channel", HttpStatus.UNPROCESSABLE_ENTITY),
     OMS_STOCK_INSUFFICIENT("oms.stock.insufficient", HttpStatus.UNPROCESSABLE_ENTITY),

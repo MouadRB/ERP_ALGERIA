@@ -1,15 +1,21 @@
+# Outside Docker, each service defaults to the host port Compose publishes it on:
+# mdm-service 8081, engine-a 8082, engine-b 8083. Containers set SERVER_PORT=8080.
 server:
-  port: 8081
+  port: 8082
 
 spring:
+  # Leave null fields out of JSON responses. Dates are ISO-8601 strings by default
+  # in Jackson 3 (Spring Boot 4), so they need no setting.
+  jackson:
+    default-property-inclusion: non_null
   application:
-    name: erp
+    name: engine-a
   threads:
     virtual:
       enabled: true
 
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/erp_db}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/erp_db}
     username: ${SPRING_DATASOURCE_USERNAME:erp_admin}
     password: ${SPRING_DATASOURCE_PASSWORD:local_dev_password}
     hikari:
@@ -38,11 +44,6 @@ spring:
         jdbc:
           time_zone: Africa/Algiers
 
-jackson:
-  default-property-inclusion: non_null
-  serialization:
-    write-dates-as-timestamps: false
-
 app:
   security:
     # Keycloak access tokens. No defaults: the service will not start without them.
@@ -55,10 +56,10 @@ app:
       audience: ${KEYCLOAK_AUDIENCE:ferza-api}
 
   mdm:
-    base-url: ${MDM_BASE_URL:http://localhost:8080}
+    base-url: ${MDM_BASE_URL:http://localhost:8081}
 
   oms:
-    base-url: ${OMS_BASE_URL:http://localhost:8082/api}
+    base-url: ${OMS_BASE_URL:http://localhost:8082}
 
   # Read as app.inventory.* and app.outbox.*; under the top-level oms: key they were ignored.
   inventory:
@@ -81,8 +82,12 @@ app:
       token-uri: ${OUTBOX_TOKEN_URI:}
       client-id: ${OUTBOX_CLIENT_ID:}
       client-secret: ${OUTBOX_CLIENT_SECRET:}
+    dead-retention-days: ${OUTBOX_DEAD_RETENTION_DAYS:30}
     targets:
+      # engine-b is not built yet: OUTBOX_ENGINE_B_ENABLED=false stops queueing events
+      # that can only end up DEAD.
       - name: engine-b
+        enabled: ${OUTBOX_ENGINE_B_ENABLED:true}
         routes:
           # Base URLs come from the environment: localhost only works outside containers.
           DEFAULT: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/api/events/ingest"
@@ -90,6 +95,7 @@ app:
           RESERVATION_CREATED: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/api/events/ingest"
 
       - name: engine-b-crm
+        enabled: ${OUTBOX_ENGINE_B_ENABLED:true}
         routes:
           SKU_REGISTERED: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/api/mdm/skus/registered"
           SKU_ACTIVATED: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/api/mdm/skus/activated"
@@ -102,7 +108,7 @@ app:
 
 oms:
   mdm:
-    base-url: ${OMS_MDM_BASE_URL:http://localhost:8080}
+    base-url: ${OMS_MDM_BASE_URL:http://localhost:8081}
     connect-timeout-ms: 1000
     read-timeout-ms: 2000
     revalidate:
@@ -172,6 +178,13 @@ oms:
       fixed-delay-ms: 300000
       batch-size: 200
 
+# API docs and Swagger UI: off unless API_DOCS_ENABLED=true (set in the dev compose stack).
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
+
 management:
   endpoints:
     web:
@@ -180,6 +193,7 @@ management:
 
 logging:
   level:
-    com.dz.erp: DEBUG
+    # INFO by default; set APP_LOG_LEVEL=DEBUG when investigating locally.
+    com.dz.erp: ${APP_LOG_LEVEL:INFO}
   pattern:
     console: "%d{ISO8601} [%thread] %-5level [%X{traceId:-}] %logger{36} - %msg%n"

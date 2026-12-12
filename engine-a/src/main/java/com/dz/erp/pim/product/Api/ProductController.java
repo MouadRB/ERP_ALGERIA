@@ -78,7 +78,9 @@ public class ProductController {
         return ApiResult.ok(svc.getById(id));
     }
 
-    @GetMapping("/{skuCode}")
+    // Was "/{skuCode}": the same pattern as "/{id}", so Spring could not choose and
+    // every GET /pim/v1/products/{x} failed as an ambiguous handler.
+    @GetMapping("/by-sku/{skuCode}")
     @PreAuthorize("isAuthenticated()")
     public ApiResult<ProductResponse> getsOneBySkuCode(@PathVariable String skuCode) {
         return ApiResult.ok(svc.getBySku(skuCode));

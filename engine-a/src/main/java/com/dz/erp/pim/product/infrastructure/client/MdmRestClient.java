@@ -15,7 +15,7 @@ import java.util.*;
 public class MdmRestClient implements MdmClient {
     private final RestClient rest;
 
-    public MdmRestClient(@Value("${app.mdm.base-url:http://localhost:8080}") String baseUrl) {
+    public MdmRestClient(@Value("${app.mdm.base-url:http://localhost:8081}") String baseUrl) {
         this.rest = RestClient.builder().baseUrl(baseUrl).build();
     }
 

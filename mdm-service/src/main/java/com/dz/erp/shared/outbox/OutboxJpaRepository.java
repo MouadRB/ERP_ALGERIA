@@ -32,4 +32,8 @@ public interface OutboxJpaRepository extends JpaRepository<OutboxEventEntity, UU
     @Modifying
     @Query("DELETE FROM OutboxEventEntity e WHERE e.status = com.dz.erp.shared.outbox.OutboxStatus.SENT AND e.publishedAt < :cutoff")
     int deleteSentBefore(@Param("cutoff") Instant cutoff);
+
+    @Modifying
+    @Query("DELETE FROM OutboxEventEntity e WHERE e.status = com.dz.erp.shared.outbox.OutboxStatus.DEAD AND e.createdAt < :cutoff")
+    int deleteDeadBefore(@Param("cutoff") Instant cutoff);
 }

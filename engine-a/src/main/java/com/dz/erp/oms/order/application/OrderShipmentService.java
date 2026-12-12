@@ -64,7 +64,7 @@ public class OrderShipmentService {
 
     @Transactional
     public void markDeliveryFailed(UUID orderId, String tenantId, String reasonCode, String reasonMessage) {
-        var previousTenant = TenantContext.getTenantId();
+        var previousTenant = TenantContext.peek();
         try {
             TenantContext.setTenantId(tenantId);
             var order = orderRepo.findById(tenantId, orderId)
@@ -89,7 +89,7 @@ public class OrderShipmentService {
     }
 
     private void applyAsSystem(String tenantId, UUID orderId, OrderTransition transition) {
-        var previousTenant = TenantContext.getTenantId();
+        var previousTenant = TenantContext.peek();
         try {
             TenantContext.setTenantId(tenantId);
             apply(tenantId, orderId, SYSTEM_USER_ID, transition);
