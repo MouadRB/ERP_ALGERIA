@@ -12,7 +12,7 @@ const getBCs = async ({ page = 1, pageSize = 20, status } = {}) => {
     const data = results.slice((page - 1) * pageSize, page * pageSize);
     return { data, meta: { total, page, pageSize } };
   }
-  const res = await engineFetch(`${env.engineBUrl}/api/bons-commande?page=${page}&pageSize=${pageSize}${status ? `&status=${status}` : ''}`);
+  const res = await engineFetch(`${env.engineBUrl}/api/bons-commande?page=${encodeURIComponent(page)}&pageSize=${encodeURIComponent(pageSize)}${status ? `&status=${encodeURIComponent(status)}` : ''}`);
   if (!res.ok) throw new Error(`Engine B error: ${res.status}`);
   const json = await res.json();
   return { data: transformBCList(json.data ?? json), meta: json.meta };
@@ -22,7 +22,7 @@ const getBCById = async (id) => {
   if (env.useMock) {
     return procurementMock.find((bc) => bc.id === id) ?? null;
   }
-  const res = await engineFetch(`${env.engineBUrl}/api/bons-commande/${id}`);
+  const res = await engineFetch(`${env.engineBUrl}/api/bons-commande/${encodeURIComponent(id)}`);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Engine B error: ${res.status}`);
   return transformBC(await res.json());
@@ -40,7 +40,7 @@ const approveBC = async (id, approverId) => {
     bc.updatedAt = new Date().toISOString();
     return bc;
   }
-  const res = await engineFetch(`${env.engineBUrl}/api/bons-commande/${id}/approve`, {
+  const res = await engineFetch(`${env.engineBUrl}/api/bons-commande/${encodeURIComponent(id)}/approve`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ approvedBy: approverId }),
@@ -59,7 +59,7 @@ const rejectBC = async (id, rejecterId, reason) => {
     bc.updatedAt = new Date().toISOString();
     return bc;
   }
-  const res = await engineFetch(`${env.engineBUrl}/api/bons-commande/${id}/reject`, {
+  const res = await engineFetch(`${env.engineBUrl}/api/bons-commande/${encodeURIComponent(id)}/reject`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ rejectedBy: rejecterId, reason }),

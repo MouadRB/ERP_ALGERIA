@@ -5,7 +5,7 @@ const router = express.Router();
 
 router.get('/', async (req, res, next) => {
   try {
-    const result = await notificationsService.getNotifications(req.user.id);
+    const result = await notificationsService.getNotifications();
     res.json(result);
   } catch (err) {
     next(err);

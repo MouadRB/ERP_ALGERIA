@@ -23,6 +23,7 @@ const authRoutes = require('./routes/auth.routes');
 const routes = require('./routes/index.routes');
 
 const app = express();
+app.set('trust proxy', env.trustProxy);
 
 // ─── Security headers ────────────────────────────────────────────────────────
 app.use(helmet());

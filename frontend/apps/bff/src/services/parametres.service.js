@@ -1,12 +1,12 @@
 const env = require('../config/env');
-const { engineFetch } = require('../lib/engineClient');
+const { notAvailableYet } = require('../lib/engineClient');
 const parametresMock = require('../mocks/parametres.mock');
 
+// No engine serves settings yet; in real mode this answers 501 instead of calling a
+// URL that does not exist.
 const getSettings = async () => {
   if (env.useMock) return parametresMock;
-  const res = await engineFetch(`${env.engineAUrl}/api/settings`);
-  if (!res.ok) throw new Error(`Settings fetch failed: ${res.status}`);
-  return res.json();
+  throw notAvailableYet('Paramètres');
 };
 
 module.exports = { getSettings };

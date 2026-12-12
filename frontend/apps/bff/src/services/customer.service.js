@@ -181,7 +181,7 @@ const getCustomers = async (params = {}) => {
     return { data, meta: { total, page, pageSize } };
   }
 
-  const res = await engineFetch(`${env.engineBUrl}/api/customers?page=${params.page || 1}&pageSize=${params.pageSize || 20}`);
+  const res = await engineFetch(`${env.engineBUrl}/api/customers?page=${encodeURIComponent(params.page || 1)}&pageSize=${encodeURIComponent(params.pageSize || 20)}`);
   if (!res.ok) throw new Error(`Engine B error: ${res.status}`);
   const json = await res.json();
   return { data: transformCustomerList(json.data ?? json), meta: json.meta };
@@ -193,7 +193,7 @@ const getCustomerById = async (id) => {
     if (!customer) return null;
     return enrichCustomer(customer, omsMock);
   }
-  const res = await engineFetch(`${env.engineBUrl}/api/customers/${id}`);
+  const res = await engineFetch(`${env.engineBUrl}/api/customers/${encodeURIComponent(id)}`);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Engine B error: ${res.status}`);
   return transformCustomer(await res.json());
@@ -246,7 +246,7 @@ const updateCustomer = async (id, body) => {
     Object.assign(crmMock[idx], body, { updatedAt: new Date().toISOString() });
     return enrichCustomer(crmMock[idx], omsMock);
   }
-  const res = await engineFetch(`${env.engineBUrl}/api/customers/${id}`, {
+  const res = await engineFetch(`${env.engineBUrl}/api/customers/${encodeURIComponent(id)}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -269,7 +269,7 @@ const blacklistCustomer = async (id, motif, reason, agentName) => {
     });
     return enrichCustomer(customer, omsMock);
   }
-  const res = await engineFetch(`${env.engineBUrl}/api/customers/${id}/blacklist`, {
+  const res = await engineFetch(`${env.engineBUrl}/api/customers/${encodeURIComponent(id)}/blacklist`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ motif, reason }),
@@ -292,7 +292,7 @@ const removeFromBlacklist = async (id) => {
     });
     return enrichCustomer(customer, omsMock);
   }
-  const res = await engineFetch(`${env.engineBUrl}/api/customers/${id}/blacklist`, { method: 'DELETE' });
+  const res = await engineFetch(`${env.engineBUrl}/api/customers/${encodeURIComponent(id)}/blacklist`, { method: 'DELETE' });
   if (!res.ok) throw new Error(`Engine B error: ${res.status}`);
   return transformCustomer(await res.json());
 };
@@ -375,7 +375,7 @@ const getRiskProfile = async (id) => {
       computedAt: new Date().toISOString(),
     };
   }
-  const res = await engineFetch(`${env.engineBUrl}/api/customers/${id}/risk`);
+  const res = await engineFetch(`${env.engineBUrl}/api/customers/${encodeURIComponent(id)}/risk`);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Engine B error: ${res.status}`);
   return await res.json();

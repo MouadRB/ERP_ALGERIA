@@ -1,28 +1,25 @@
+// Maps engine-a's StockRecordResponse (/inventory/v1/stock-records) to the shape the
+// web app uses (the same shape as mocks/inventory.mock.js).
 const transformInventoryItem = (raw) => ({
-  sku: raw.sku,
+  sku: raw.skuCode,
+  stockRecordId: raw.stockRecordId,
   productId: raw.productId,
-  nameFr: raw.nameFr ?? raw.name,
+  variantId: raw.variantId ?? null,
+  // Stock records carry no product name; the PIM product has it.
+  nameFr: raw.nameFr ?? raw.skuCode,
   nameAr: raw.nameAr ?? '',
-  warehouseId: raw.warehouseId,
-  quantityOnHand: raw.quantityOnHand ?? raw.onHand ?? 0,
-  quantityReserved: raw.quantityReserved ?? raw.reserved ?? 0,
-  quantityAvailable: raw.quantityAvailable ?? (raw.onHand - raw.reserved) ?? 0,
-  quantityQuarantined: raw.quantityQuarantined ?? 0,
-  reorderPoint: raw.reorderPoint ?? 0,
-  fifoLayers: (raw.fifoLayers ?? []).map((layer) => ({
-    layerId: layer.layerId ?? layer.id,
-    receivedAt: layer.receivedAt,
-    quantityInitial: layer.quantityInitial,
-    quantityRemaining: layer.quantityRemaining,
-    unitCostHT: layer.unitCostHT ?? layer.costHT,
-  })),
-  reservations: (raw.reservations ?? []).map((r) => ({
-    reservationId: r.reservationId ?? r.id,
-    orderId: r.orderId,
-    quantity: r.quantity,
-    reservedAt: r.reservedAt,
-  })),
-  lastMovementAt: raw.lastMovementAt ?? null,
+  warehouseId: raw.warehouseId ?? null,
+  quantityOnHand: raw.totalQuantity ?? 0,
+  quantityReserved: (raw.softReserved ?? 0) + (raw.hardReserved ?? 0),
+  quantityAvailable: raw.available ?? 0,
+  quantityQuarantined: raw.quarantine ?? 0,
+  reorderPoint: raw.reorderThreshold ?? 0,
+  status: raw.status,
+  stockValue: raw.stockValue ?? null,
+  // FIFO layers and reservations have their own engine endpoints.
+  fifoLayers: [],
+  reservations: [],
+  lastMovementAt: raw.updatedAt ?? null,
 });
 
 const transformInventoryList = (rawList) => rawList.map(transformInventoryItem);

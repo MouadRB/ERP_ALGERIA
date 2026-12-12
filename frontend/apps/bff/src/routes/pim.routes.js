@@ -6,7 +6,6 @@ const pimService = require('../services/pim.service');
 const { AppError } = require('../errors/AppError');
 const { z } = require('zod');
 const env = require('../config/env');
-const { engineFetch } = require('../lib/engineClient');
 
 const router = express.Router();
 
@@ -29,12 +28,7 @@ router.get(
         return res.json({ data: filtered.slice(0, 20), meta: { total: filtered.length } });
       }
 
-      const params = new URLSearchParams();
-      if (req.query.search) params.set('search', req.query.search.toString());
-      const response = await engineFetch(`${env.engineAUrl}/pim/products?${params.toString()}`);
-      if (!response.ok) throw new Error(`Engine A error: ${response.status}`);
-      const json = await response.json();
-      res.json(json);
+      res.json(await pimService.searchForOrder((req.query.search ?? '').toString()));
     } catch (err) {
       next(err);
     }

@@ -18,5 +18,7 @@ COPY apps/bff/src apps/bff/src
 # Without this, the BFF loads .env.development, where USE_MOCK=true.
 ENV NODE_ENV=production
 WORKDIR /repo/apps/bff
+# Unprivileged user from the base image; the app only reads its files.
+USER node
 EXPOSE 4000
 CMD ["node", "src/index.js"]

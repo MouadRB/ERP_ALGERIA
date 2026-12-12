@@ -200,7 +200,7 @@ const getOrderById = async (id) => {
   }
   if (!UUID_RE.test(id)) return null; // engine ids are UUIDs
   try {
-    const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders/${id}`);
+    const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders/${encodeURIComponent(id)}`);
     return transformOrder(body.data);
   } catch (err) {
     if (err.status === 404) return null;
@@ -245,7 +245,7 @@ const getAnalytics = async (period = '7d') => {
   // First day of the period, as computeAnalytics buckets it (UTC dates).
   const days = PERIOD_DAYS[period] ?? 7;
   const from = new Date(Date.now() - (days - 1) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-  const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders/analytics?from=${from}`);
+  const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders/analytics?from=${encodeURIComponent(from)}`);
   return computeAnalytics((body.data ?? []).map(analyticsOrderFromGroup), period);
 };
 
@@ -270,7 +270,7 @@ const confirmOrder = async (id, userId) => {
   }
 
   if (!UUID_RE.test(id)) return null;
-  const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders/${id}/confirm`, { method: 'POST' });
+  const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders/${encodeURIComponent(id)}/confirm`, { method: 'POST' });
   return transformOrder(body.data);
 };
 
@@ -297,7 +297,7 @@ const cancelOrder = async (id, reason, userId) => {
   if (!UUID_RE.test(id)) return null;
   const params = new URLSearchParams({ reasonCode: 'OMS_ORDER_CANCELLED_BY_USER' });
   if (reason) params.set('reasonMessage', reason);
-  const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders/${id}/cancel?${params}`, {
+  const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders/${encodeURIComponent(id)}/cancel?${params}`, {
     method: 'POST',
   });
   return transformOrder(body.data);
@@ -329,7 +329,7 @@ const assignCarrier = async (id, carrier, userId) => {
 
   if (!UUID_RE.test(id)) return null;
   const params = new URLSearchParams({ carrierCode: CARRIER_CODES[carrier] ?? carrier });
-  const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders/${id}/carrier?${params}`, {
+  const body = await engineRequest(`${env.engineAUrl}/oms/v1/orders/${encodeURIComponent(id)}/carrier?${params}`, {
     method: 'POST',
   });
   return transformOrder(body.data);
