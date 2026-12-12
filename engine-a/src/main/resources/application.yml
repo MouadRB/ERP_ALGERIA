@@ -60,6 +60,40 @@ app:
   oms:
     base-url: ${OMS_BASE_URL:http://localhost:8082/api}
 
+  # Read as app.inventory.* and app.outbox.*; under the top-level oms: key they were ignored.
+  inventory:
+    soft-reserve-expiry-minutes: 120
+    stale-reserve-alert-minutes: 60
+    default-reorder-threshold: 10
+    default-reorder-quantity: 50
+    dashboard-cache-ttl-seconds: 120
+    reserve-expiry-check-ms: 60000
+    alert-check-ms: 300000
+
+  outbox:
+    poll-interval-ms: 1000
+    batch-size: 50
+    retry-max: 3
+    timeout-ms: 5000
+    targets:
+      - name: engine-b
+        routes:
+          # Base URLs come from the environment: localhost only works outside containers.
+          DEFAULT: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/api/events/ingest"
+          STOCK_UPDATED: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/api/events/ingest"
+          RESERVATION_CREATED: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/api/events/ingest"
+
+      - name: engine-b-crm
+        routes:
+          SKU_REGISTERED: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/api/mdm/skus/registered"
+          SKU_ACTIVATED: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/api/mdm/skus/activated"
+          SUPPLIER_REGISTERED: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/api/procurement/suppliers/new"
+
+      - name: procurement
+        routes:
+          REORDER_TRIGGERED: "${OUTBOX_PROCUREMENT_URL:http://localhost:8084}/api/procurement/reorder"
+          COST_UPDATED: "${OUTBOX_PROCUREMENT_URL:http://localhost:8084}/api/procurement/cost-update"
+
 oms:
   mdm:
     base-url: ${OMS_MDM_BASE_URL:http://localhost:8080}
@@ -131,38 +165,6 @@ oms:
       enabled: ${OMS_SEARCH_BACKFILL_ENABLED:false}
       fixed-delay-ms: 300000
       batch-size: 200
-
-  inventory:
-    soft-reserve-expiry-minutes: 120
-    stale-reserve-alert-minutes: 60
-    default-reorder-threshold: 10
-    default-reorder-quantity: 50
-    dashboard-cache-ttl-seconds: 120
-    reserve-expiry-check-ms: 60000
-    alert-check-ms: 300000
-
-  outbox:
-    poll-interval-ms: 1000
-    batch-size: 50
-    retry-max: 3
-    timeout-ms: 5000
-    targets:
-      - name: engine-b
-        routes:
-          DEFAULT: "http://localhost:8082/api/events/ingest"
-          STOCK_UPDATED: "http://localhost:8082/api/events/ingest"
-          RESERVATION_CREATED: "http://localhost:8082/api/events/ingest"
-
-      - name: engine-b-crm
-        routes:
-          SKU_REGISTERED: "http://localhost:8083/api/mdm/skus/registered"
-          SKU_ACTIVATED: "http://localhost:8083/api/mdm/skus/activated"
-          SUPPLIER_REGISTERED: "http://localhost:8083/api/procurement/suppliers/new"
-
-      - name: procurement
-        routes:
-          REORDER_TRIGGERED: "http://localhost:8084/api/procurement/reorder"
-          COST_UPDATED: "http://localhost:8084/api/procurement/cost-update"
 
 management:
   endpoints:

@@ -61,13 +61,14 @@ app:
     targets:
       - name: engine-b
         routes:
-          DEFAULT: http://localhost:8082/events/ingest
+          # Base URLs come from the environment: localhost only works outside containers.
+          DEFAULT: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/events/ingest"
 
       - name: engine-b-crm
         routes:
-          SKU_REGISTERED: http://localhost:8083/mdm/skus/registered
-          SKU_ACTIVATED: http://localhost:8083/mdm/skus/activated
-          SUPPLIER_REGISTERED: http://localhost:8083/procurement/suppliers/new
+          SKU_REGISTERED: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/mdm/skus/registered"
+          SKU_ACTIVATED: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/mdm/skus/activated"
+          SUPPLIER_REGISTERED: "${OUTBOX_ENGINE_B_URL:http://localhost:8083}/procurement/suppliers/new"
 
       # Add more targets:
       # - name: payment-gateway

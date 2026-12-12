@@ -11,9 +11,18 @@ import java.util.UUID;
 
 public interface OutboxJpaRepository extends JpaRepository<OutboxEventEntity, UUID> {
 
-    @Query("SELECT e FROM OutboxEventEntity e WHERE e.status IN ( com.dz.erp.shared.outbox.OutboxStatus.NEW,  com.dz.erp.shared.outbox.OutboxStatus.FAILED) " +
-            "AND e.nextRetryAt <= :now ORDER BY e.createdAt ASC LIMIT :batch")
-    List<OutboxEventEntity> findPending(@Param("now") Instant now, @Param("batch") int batch);
+    /**
+     * Locks up to {@code batch} due events for the current transaction. Rows already
+     * locked by another poller are skipped, so concurrent pollers claim disjoint batches.
+     */
+    @Query(value = """
+            SELECT * FROM pim_schema.outbox_events
+            WHERE status IN ('NEW', 'FAILED') AND next_retry_at <= :now
+            ORDER BY created_at
+            LIMIT :batch
+            FOR UPDATE SKIP LOCKED
+            """, nativeQuery = true)
+    List<OutboxEventEntity> lockPending(@Param("now") Instant now, @Param("batch") int batch);
 
     List<OutboxEventEntity> findByStatus(OutboxStatus status);
 

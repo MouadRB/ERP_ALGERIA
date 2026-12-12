@@ -78,6 +78,7 @@ services:
       - KEYCLOAK_ISSUER_URI=http://localhost:8180/realms/ferza
       - KEYCLOAK_JWK_SET_URI=http://keycloak:8080/realms/ferza/protocol/openid-connect/certs
       - KEYCLOAK_AUDIENCE=ferza-api
+      - OUTBOX_ENGINE_B_URL=http://engine-b:8080
     depends_on:
       postgres:
         condition: service_healthy
@@ -101,6 +102,7 @@ services:
       - OMS_MDM_BASE_URL=http://mdm-service:8080
       - REDIS_HOST=redis
       - OMS_OPENSEARCH_HOST=opensearch
+      - OUTBOX_ENGINE_B_URL=http://engine-b:8080
     depends_on:
       postgres:
         condition: service_healthy
