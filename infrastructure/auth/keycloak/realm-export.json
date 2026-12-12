@@ -75,6 +75,10 @@
       {
         "name": "OMS_SERVICE",
         "description": "Service account role for OMS to inventory calls"
+      },
+      {
+        "name": "EVENT_PUBLISHER",
+        "description": "Services that send outbox events (client-credentials service accounts only)"
       }
     ]
   },
@@ -120,6 +124,54 @@
             "access.token.claim": "true",
             "id.token.claim": "true",
             "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "ferza-engine-a",
+      "name": "engine-a (outbox events)",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-only-ferza-engine-a-secret-change-me",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "ferza-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "ferza-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "ferza-mdm-service",
+      "name": "mdm-service (outbox events)",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-only-ferza-mdm-service-secret-change-me",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "ferza-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "ferza-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
           }
         }
       ]
@@ -446,6 +498,22 @@
       ],
       "realmRoles": [
         "ANALYST"
+      ]
+    },
+    {
+      "username": "service-account-ferza-engine-a",
+      "enabled": true,
+      "serviceAccountClientId": "ferza-engine-a",
+      "realmRoles": [
+        "EVENT_PUBLISHER"
+      ]
+    },
+    {
+      "username": "service-account-ferza-mdm-service",
+      "enabled": true,
+      "serviceAccountClientId": "ferza-mdm-service",
+      "realmRoles": [
+        "EVENT_PUBLISHER"
       ]
     }
   ]

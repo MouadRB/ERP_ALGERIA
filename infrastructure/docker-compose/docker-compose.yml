@@ -52,6 +52,9 @@ services:
       KC_DB_PASSWORD: local_dev_password
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
+      # One public URL for every token, so tokens fetched by services over the compose
+      # network (keycloak:8080) carry the same issuer as browser tokens (localhost:8180).
+      KC_HOSTNAME_URL: http://localhost:8180
     ports:
       - "8180:8080"
     volumes:
@@ -79,6 +82,10 @@ services:
       - KEYCLOAK_JWK_SET_URI=http://keycloak:8080/realms/ferza/protocol/openid-connect/certs
       - KEYCLOAK_AUDIENCE=ferza-api
       - OUTBOX_ENGINE_B_URL=http://engine-b:8080
+      # Service account for outbox deliveries; dev secret from realm-export.json.
+      - OUTBOX_TOKEN_URI=http://keycloak:8080/realms/ferza/protocol/openid-connect/token
+      - OUTBOX_CLIENT_ID=ferza-mdm-service
+      - OUTBOX_CLIENT_SECRET=dev-only-ferza-mdm-service-secret-change-me
     depends_on:
       postgres:
         condition: service_healthy
@@ -103,6 +110,10 @@ services:
       - REDIS_HOST=redis
       - OMS_OPENSEARCH_HOST=opensearch
       - OUTBOX_ENGINE_B_URL=http://engine-b:8080
+      # Service account for outbox deliveries; dev secret from realm-export.json.
+      - OUTBOX_TOKEN_URI=http://keycloak:8080/realms/ferza/protocol/openid-connect/token
+      - OUTBOX_CLIENT_ID=ferza-engine-a
+      - OUTBOX_CLIENT_SECRET=dev-only-ferza-engine-a-secret-change-me
     depends_on:
       postgres:
         condition: service_healthy

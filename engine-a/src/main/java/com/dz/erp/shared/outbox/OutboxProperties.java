@@ -47,6 +47,31 @@ public class OutboxProperties {
     private int retryMax = 3;
     private long timeoutMs = 5000;
     private List<Target> targets = new ArrayList<>();
+    private Auth auth = new Auth();
+
+    /**
+     * Keycloak service account used to authenticate deliveries (client credentials).
+     * All three values unset: events are sent without a token.
+     */
+    @Getter
+    @Setter
+    public static class Auth {
+        private String tokenUri;
+        private String clientId;
+        private String clientSecret;
+
+        public boolean isConfigured() {
+            return hasText(tokenUri) && hasText(clientId) && hasText(clientSecret);
+        }
+
+        public boolean isPartlyConfigured() {
+            return !isConfigured() && (hasText(tokenUri) || hasText(clientId) || hasText(clientSecret));
+        }
+
+        private static boolean hasText(String value) {
+            return value != null && !value.isBlank();
+        }
+    }
 
     @Getter
     @Setter

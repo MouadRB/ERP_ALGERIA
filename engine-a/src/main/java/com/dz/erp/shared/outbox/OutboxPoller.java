@@ -51,11 +51,24 @@ public class OutboxPoller {
         var requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(timeout);
         requestFactory.setReadTimeout(timeout);
-        this.restClient = RestClient.builder()
+        var builder = RestClient.builder()
                 .requestFactory(requestFactory)
-                .defaultHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE)
-                .build();
-        log.info("Outbox poller: {} targets", targetsByName.size());
+                .defaultHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE);
+
+        var auth = properties.getAuth();
+        if (auth.isPartlyConfigured()) {
+            throw new IllegalStateException("app.outbox.auth needs token-uri, client-id and client-secret "
+                    + "(OUTBOX_TOKEN_URI, OUTBOX_CLIENT_ID, OUTBOX_CLIENT_SECRET), or none of them");
+        }
+        if (auth.isConfigured()) {
+            builder.requestInterceptor(new OutboxAuthInterceptor(auth));
+            log.info("Outbox poller: {} targets, authenticated as Keycloak client {}",
+                    targetsByName.size(), auth.getClientId());
+        } else {
+            log.warn("Outbox poller: {} targets, sending events WITHOUT authentication "
+                    + "(set OUTBOX_TOKEN_URI, OUTBOX_CLIENT_ID and OUTBOX_CLIENT_SECRET)", targetsByName.size());
+        }
+        this.restClient = builder.build();
     }
 
     @Scheduled(fixedDelayString = "${app.outbox.poll-interval-ms:1000}")

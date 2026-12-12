@@ -56,6 +56,12 @@ app:
     batch-size: 50
     retry-max: 3
     timeout-ms: 5000
+    # Keycloak service account for deliveries (client credentials). Leave all three
+    # unset to send without a token; receivers that require one will refuse the events.
+    auth:
+      token-uri: ${OUTBOX_TOKEN_URI:}
+      client-id: ${OUTBOX_CLIENT_ID:}
+      client-secret: ${OUTBOX_CLIENT_SECRET:}
 
     # ── Each target has a routes map: eventType → url ──
     targets:
