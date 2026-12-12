@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
 
   # BACKING INFRASTRUCTURE
@@ -99,12 +97,14 @@ services:
       - KEYCLOAK_ISSUER_URI=http://localhost:8180/realms/ferza
       - KEYCLOAK_JWK_SET_URI=http://keycloak:8080/realms/ferza/protocol/openid-connect/certs
       - KEYCLOAK_AUDIENCE=ferza-api
-      - MDM_SERVICE_URL=http://mdm-service:8080
-      - ENGINE_B_URL=http://engine-b:8080
+      - MDM_BASE_URL=http://mdm-service:8080
+      - OMS_MDM_BASE_URL=http://mdm-service:8080
       - REDIS_HOST=redis
-      - OPENSEARCH_URIS=http://opensearch:9200
+      - OMS_OPENSEARCH_HOST=opensearch
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       mdm-service:
         condition: service_started
@@ -127,20 +127,41 @@ services:
       mdm-service:
         condition: service_started
 
-  frontend:
+  # Images are built from frontend/, the pnpm workspace root.
+  bff:
     build:
       context: ../../frontend
-      dockerfile: Dockerfile
-    container_name: erp-frontend
+      dockerfile: apps/bff/Dockerfile
+    container_name: erp-bff
     ports:
-      - "3000:3000"
+      - "4000:4000"
     environment:
-      - REACT_APP_ENGINE_A_URL=http://localhost:8082
-      - REACT_APP_ENGINE_B_URL=http://localhost:8083
-      - REACT_APP_KEYCLOAK_URL=http://localhost:8080
+      - USE_MOCK=false
+      - ENGINE_A_URL=http://engine-a:8080
+      - ENGINE_B_URL=http://engine-b:8080
+      - KEYCLOAK_ISSUER=http://localhost:8180/realms/ferza
+      - KEYCLOAK_JWKS_URI=http://keycloak:8080/realms/ferza/protocol/openid-connect/certs
+      - KEYCLOAK_AUDIENCE=ferza-api
+      - CORS_ORIGIN=http://localhost:3000
     depends_on:
       - engine-a
       - engine-b
+
+  web:
+    build:
+      context: ../../frontend
+      dockerfile: apps/web/Dockerfile
+      # Inlined into the browser bundle, so these are the URLs the browser uses.
+      args:
+        NEXT_PUBLIC_USE_MOCK: "false"
+        NEXT_PUBLIC_BFF_BASE_URL: http://localhost:4000
+        NEXT_PUBLIC_KEYCLOAK_ISSUER: http://localhost:8180/realms/ferza
+        NEXT_PUBLIC_KEYCLOAK_CLIENT_ID: ferza-web
+    container_name: erp-web
+    ports:
+      - "3000:3000"
+    depends_on:
+      - bff
 
 volumes:
   pgdata:

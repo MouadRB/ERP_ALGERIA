@@ -1,0 +1,7 @@
+# Images are built from this folder (pnpm workspace root); dependencies are installed inside.
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+**/.env.local
+_auth_design
+_dashboard_design

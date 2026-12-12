@@ -13,4 +13,5 @@ WORKDIR /app
 COPY --from=build /app/publish .
 
 EXPOSE 8080
-ENTRYPOINT ["dotnet", "EngineB.dll"]
+# The assembly is named after engine-b.csproj (no <AssemblyName> override).
+ENTRYPOINT ["dotnet", "engine-b.dll"]
