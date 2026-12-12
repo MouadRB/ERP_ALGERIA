@@ -5,10 +5,12 @@ on:
     paths:
       - 'engine-a/**'
       - 'mdm-service/**'
+      - '.github/workflows/engine-a-ci.yml'
   pull_request:
     paths:
       - 'engine-a/**'
       - 'mdm-service/**'
+      - '.github/workflows/engine-a-ci.yml'
 
 jobs:
   build-and-test:
@@ -24,6 +26,9 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
           cache: maven
+          cache-dependency-path: |
+            engine-a/pom.xml
+            mdm-service/pom.xml
 
       - name: Build and test Engine A
         working-directory: engine-a

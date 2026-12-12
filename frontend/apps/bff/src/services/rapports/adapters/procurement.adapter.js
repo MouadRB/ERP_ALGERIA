@@ -1,7 +1,6 @@
 // Procurement Adapter — MOCK (static data)
 // TODO: Replace with real API call when Procurement module is merged
 
-const env = require('../../../config/env');
 
 async function getProcurementOverview(/* period */) {
   // if (!env.useMock) { return await fetch(...) }

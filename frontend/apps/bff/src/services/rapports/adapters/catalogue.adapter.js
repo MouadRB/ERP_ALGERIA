@@ -1,7 +1,6 @@
 // Catalogue / OpenSearch Adapter — MOCK (static data)
 // TODO: Replace with real API call when Catalogue module is merged
 
-const env = require('../../../config/env');
 
 async function getCatalogueOverview(/* period */) {
   // if (!env.useMock) { return await fetch(...) }

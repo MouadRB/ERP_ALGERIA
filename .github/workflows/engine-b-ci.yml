@@ -4,9 +4,11 @@ on:
   push:
     paths:
       - 'engine-b/**'
+      - '.github/workflows/engine-b-ci.yml'
   pull_request:
     paths:
       - 'engine-b/**'
+      - '.github/workflows/engine-b-ci.yml'
 
 jobs:
   build-and-test:

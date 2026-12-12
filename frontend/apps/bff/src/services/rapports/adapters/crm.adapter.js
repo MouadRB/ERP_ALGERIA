@@ -1,7 +1,6 @@
 // CRM Adapter — LIVE data from crm.mock + crm-tickets.mock + oms-orders.mock
 // Computes all CRM KPIs dynamically using the same logic as customer.service.js.
 
-const env = require('../../../config/env');
 
 const mockCustomers = () => require('../../../mocks/crm.mock');
 const mockTickets   = () => require('../../../mocks/crm-tickets.mock');

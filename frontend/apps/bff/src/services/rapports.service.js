@@ -64,7 +64,8 @@ const getVentesOms = async (period = '30d', comparison = false) => {
 
 // ─── Tab 3: Produits & Catalogue ────────────────────────────────────────────
 
-const getProduitsCatalogue = async (period = '30d', comparison = false) => {
+// No period comparison for this tab yet: its adapter only takes a period.
+const getProduitsCatalogue = async (period = '30d', _comparison = false) => {
   const [pim, catalogue] = await Promise.all([
     getPimOverview(period),
     getCatalogueOverview(period),
@@ -74,19 +75,22 @@ const getProduitsCatalogue = async (period = '30d', comparison = false) => {
 
 // ─── Tab 4: Inventaire & Stock ──────────────────────────────────────────────
 
-const getInventaireStock = async (period = '30d', comparison = false) => {
+// No period comparison for this tab yet: its adapter only takes a period.
+const getInventaireStock = async (period = '30d', _comparison = false) => {
   return await getInventoryOverview(period);
 };
 
 // ─── Tab 5: Clients & CRM ──────────────────────────────────────────────────
 
-const getClientsCrm = async (period = '30d', comparison = false) => {
+// No period comparison for this tab yet: its adapter only takes a period.
+const getClientsCrm = async (period = '30d', _comparison = false) => {
   return await getCrmOverview(period);
 };
 
 // ─── Tab 6: Approvisionnement ───────────────────────────────────────────────
 
-const getApprovisionnement = async (period = '30d', comparison = false) => {
+// No period comparison for this tab yet: its adapter only takes a period.
+const getApprovisionnement = async (period = '30d', _comparison = false) => {
   return await getProcurementOverview(period);
 };
 

@@ -1,7 +1,6 @@
 // OMS Adapter — LIVE data from oms-orders.mock (shared require() cache)
 // Computes all OMS KPIs dynamically from the real orders array.
 
-const env = require('../../../config/env');
 
 const mockOrders = () => require('../../../mocks/oms-orders.mock');
 
@@ -27,18 +26,6 @@ const WILAYA_LABELS = {
   '43': 'Mila', '44': 'Aïn Defla', '46': 'Aïn Témouchent',
   '47': 'Ghardaïa', '48': 'Relizane',
 };
-
-const CANCEL_REASONS = [
-  'Expiré automatiquement',
-  'Échec livraison – absent',
-  'Client refuse COD',
-  'Doublon',
-  'Injoignable',
-  'Adresse incorrecte',
-  'Rupture stock',
-];
-
-const SOURCE_CHANNELS = ['Site Web', 'WhatsApp', 'Téléphone', 'Instagram'];
 
 // ─── Period helpers ─────────────────────────────────────────────────────────
 

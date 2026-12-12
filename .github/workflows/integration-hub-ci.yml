@@ -4,9 +4,11 @@ on:
   push:
     paths:
       - 'integration-hub/**'
+      - '.github/workflows/integration-hub-ci.yml'
   pull_request:
     paths:
       - 'integration-hub/**'
+      - '.github/workflows/integration-hub-ci.yml'
 
 jobs:
   build-and-test:
@@ -16,15 +18,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Java 21
+      - name: Set up Java 25
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
+          java-version: '25'
           distribution: 'temurin'
           cache: maven
+          cache-dependency-path: integration-hub/hub/pom.xml
 
       - name: Build and test Integration Hub
-        working-directory: integration-hub
+        # The Maven project lives in integration-hub/hub.
+        working-directory: integration-hub/hub
         run: mvn clean verify
 
       - name: Upload test results
@@ -32,4 +36,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: integration-hub-test-results
-          path: integration-hub/target/surefire-reports/
+          path: integration-hub/hub/target/surefire-reports/

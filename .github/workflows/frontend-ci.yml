@@ -1,60 +1,54 @@
-name: ci
+name: Frontend CI
 
 on:
   push:
     paths:
-      - 'frontend/'
+      - 'frontend/**'
+      - 'infrastructure/auth/keycloak/realm-export.json'   # read by the BFF roles test
+      - '.github/workflows/frontend-ci.yml'
   pull_request:
     paths:
-      - 'frontend/'
+      - 'frontend/**'
+      - 'infrastructure/auth/keycloak/realm-export.json'
+      - '.github/workflows/frontend-ci.yml'
+
+defaults:
+  run:
+    working-directory: frontend
 
 jobs:
-  shared:
-    name: Shared package
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'pnpm'
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @ferza/shared build
-      - run: pnpm --filter @ferza/shared typecheck
 
-  bff:
-    name: BFF
-    runs-on: ubuntu-latest
-    needs: shared
-    steps:
-      - uses: actions/checkout@v4
+      # The pnpm version comes from "packageManager" in frontend/package.json.
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'pnpm'
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @ferza/bff lint
+          package_json_file: frontend/package.json
 
-  web:
-    name: Web
-    runs-on: ubuntu-latest
-    needs: shared
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'pnpm'
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @ferza/shared build
-      - run: pnpm --filter @ferza/web lint
-      - run: pnpm --filter @ferza/web typecheck
+
+      - name: Shared package typecheck
+        run: pnpm --filter @ferza/shared typecheck
+
+      - name: BFF lint
+        run: pnpm --filter @ferza/bff lint
+
+      - name: BFF tests
+        run: pnpm --filter @ferza/bff test
+
+      - name: Web lint
+        run: pnpm --filter @ferza/web lint
+
+      - name: Web typecheck
+        run: pnpm --filter @ferza/web typecheck
+
+      - name: Web production build
+        run: pnpm --filter @ferza/web build

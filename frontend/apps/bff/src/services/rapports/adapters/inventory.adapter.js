@@ -1,7 +1,6 @@
 // Inventory Adapter — MOCK (static data)
 // TODO: Replace with real API call when Inventory module is merged
 
-const env = require('../../../config/env');
 
 async function getInventoryOverview(/* period */) {
   // if (!env.useMock) { return await fetch(...) }

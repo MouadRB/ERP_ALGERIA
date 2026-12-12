@@ -48,29 +48,6 @@ const WILAYAS = [
   { code: '10', name: 'Bouira', commune: 'Bouira Centre', address: '22 Rue du 5 Juillet' },
 ];
 
-const NAMES = [
-  { fr: 'Mohamed Ben Ali', ar: 'Mohamed Ben Ali' },
-  { fr: 'Fatima Bouzid', ar: 'Fatima Bouzid' },
-  { fr: 'Karim Meziane', ar: 'Karim Meziane' },
-  { fr: 'Nadia Hamidi', ar: 'Nadia Hamidi' },
-  { fr: 'Youcef Belkassem', ar: 'Youcef Belkassem' },
-  { fr: 'Amina Khelifi', ar: 'Amina Khelifi' },
-  { fr: 'Rachid Boumediene', ar: 'Rachid Boumediene' },
-  { fr: 'Samira Hadj Ahmed', ar: 'Samira Hadj Ahmed' },
-  { fr: 'Abdelkader Ferhat', ar: 'Abdelkader Ferhat' },
-  { fr: 'Louisa Mansouri', ar: 'Louisa Mansouri' },
-  { fr: 'Mourad Zeroual', ar: 'Mourad Zeroual' },
-  { fr: 'Djamila Bensalem', ar: 'Djamila Bensalem' },
-  { fr: 'Hamza Tounsi', ar: 'Hamza Tounsi' },
-  { fr: 'Tarek Belmahi', ar: 'Tarek Belmahi' },
-  { fr: 'Naima Boukhari', ar: 'Naima Boukhari' },
-  { fr: 'Walid Djellouli', ar: 'Walid Djellouli' },
-  { fr: 'Chafia Larbi', ar: 'Chafia Larbi' },
-  { fr: 'Salim Ouahrani', ar: 'Salim Ouahrani' },
-  { fr: 'Houria Ziani', ar: 'Houria Ziani' },
-  { fr: 'Abdelaziz Kerroum', ar: 'Abdelaziz Kerroum' },
-];
-
 const ITEM_CATALOG = [
   { sku: 'SKU-ELEC-001', nameFr: 'Samsung Galaxy A54', nameAr: 'Samsung Galaxy A54', priceTTC: 50000 },
   { sku: 'SKU-MODE-011', nameFr: 'Robe Caftan Brodee', nameAr: 'Robe Caftan', priceTTC: 9000 },
@@ -111,12 +88,6 @@ const STATUS_PLAN = [
 const pad = (n, len = 5) => String(n).padStart(len, '0');
 const addHours = (d, h) => new Date(d.getTime() + h * 60 * 60 * 1000);
 const addDays = (d, days) => new Date(d.getTime() + days * 24 * 60 * 60 * 1000);
-
-function makePhone(idx) {
-  const prefix = ['05', '06', '07', '07'][idx % 4];
-  const rest = String(10000000 + (idx * 137) % 90000000);
-  return `${prefix}${rest}`;
-}
 
 function pick(list, idx) {
   return list[idx % list.length];

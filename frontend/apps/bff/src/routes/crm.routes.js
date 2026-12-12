@@ -14,14 +14,13 @@ const CRM_READ_ROLES  = ['CRM_AGENT', 'SUPER_ADMIN', 'ANALYST'];
 
 // ─── Query schemas ────────────────────────────────────────────────────────────
 
-const VALID_SEGMENTS = ['VIP', 'Fidèle', 'Nouveau', 'Inactif', 'A risque', 'Liste noire'];
 const VALID_SORTS    = ['last_order', 'ca_desc', 'commandes_desc', 'retour_desc', 'risque_desc', 'nom'];
 
 const customerQuerySchema = paginationSchema.extend({
   segment:     z.string().optional(),
   wilayaCode:  z.string().optional(),
   blacklisted: z.preprocess((v) => v === 'true' ? true : v === 'false' ? false : undefined, z.boolean().optional()),
-  sort:        z.enum(['last_order', 'ca_desc', 'commandes_desc', 'retour_desc', 'risque_desc', 'nom']).optional(),
+  sort:        z.enum(VALID_SORTS).optional(),
   riskLevel:   z.string().optional(),
 });
 

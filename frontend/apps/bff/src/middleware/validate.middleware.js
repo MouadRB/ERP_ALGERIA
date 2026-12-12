@@ -1,4 +1,3 @@
-const { z } = require('zod');
 const { AppError } = require('../errors/AppError');
 
 /**

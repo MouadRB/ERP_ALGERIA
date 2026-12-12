@@ -1,7 +1,6 @@
 // PIM Adapter — MOCK (static data)
 // TODO: Replace with real API call when PIM module is merged
 
-const env = require('../../../config/env');
 
 async function getPimOverview(/* period */) {
   // if (!env.useMock) { return await fetch(...) }
