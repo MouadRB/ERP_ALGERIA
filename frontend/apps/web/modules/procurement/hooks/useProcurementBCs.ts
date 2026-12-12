@@ -4,11 +4,11 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchBFF } from '@/lib/fetchBFF';
 import type { ApiResponse, BonCommande } from '@ferza/shared';
 
-interface UseProcurementBCsParams {
+type UseProcurementBCsParams = {
   page?: number;
   pageSize?: number;
   status?: string;
-}
+};
 
 export const useProcurementBCs = (params: UseProcurementBCsParams = {}) => {
   return useQuery({

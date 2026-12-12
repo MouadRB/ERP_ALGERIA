@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchBFF } from '@/lib/fetchBFF';
 import type { ApiResponse, Customer } from '@ferza/shared';
 
-export interface UseCRMCustomersParams {
+export type UseCRMCustomersParams = {
   page?:       number;
   pageSize?:   number;
   search?:     string;
@@ -13,7 +13,7 @@ export interface UseCRMCustomersParams {
   blacklisted?: boolean;
   sort?:       string;
   riskLevel?:  string;
-}
+};
 
 export const useCRMCustomers = (params: UseCRMCustomersParams = {}) =>
   useQuery({

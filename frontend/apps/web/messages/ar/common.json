@@ -19,7 +19,8 @@
   "riskLevels": {
     "LOW": "منخفض",
     "MEDIUM": "متوسط",
-    "HIGH": "مرتفع"
+    "HIGH": "مرتفع",
+    "CRITICAL": "حرج"
   },
   "yes": "نعم",
   "no": "لا",

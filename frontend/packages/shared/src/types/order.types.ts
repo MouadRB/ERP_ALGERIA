@@ -19,6 +19,7 @@ export interface Order {
   customerNameAr:       string;
   wilayaCode:           string;
   address:              string;
+  commune?:             string;
   items:                OrderItem[];
   totalHT:              number;
   totalTVA:             number;
@@ -27,6 +28,8 @@ export interface Order {
   status:               OrderState;
   engineStatus?:        string;   // exact engine-a status in real mode (status is the mapped UI state)
   carrier:              string | null;
+  trackingNumber?:      string | null;   // carrier tracking number, once shipped
+  source?:              string;          // sales channel the order came from
   deliveryAttempts:     number;
   autoCancelAt:         string | null;
   riskLevel:            'LOW' | 'MEDIUM' | 'HIGH' | null;   // null: not scored (engine-a has no risk scoring yet)

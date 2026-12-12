@@ -17,12 +17,12 @@ interface CatalogueEntry {
   openSearchIndexed: boolean;
 }
 
-interface UseCatalogueParams {
+type UseCatalogueParams = {
   page?: number;
   pageSize?: number;
   search?: string;
   status?: string;
-}
+};
 
 export const useCatalogue = (params: UseCatalogueParams = {}) => {
   return useQuery({

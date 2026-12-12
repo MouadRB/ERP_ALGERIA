@@ -19,7 +19,8 @@
   "riskLevels": {
     "LOW": "Faible",
     "MEDIUM": "Moyen",
-    "HIGH": "Élevé"
+    "HIGH": "Élevé",
+    "CRITICAL": "Critique"
   },
   "yes": "Oui",
   "no": "Non",

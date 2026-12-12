@@ -67,6 +67,7 @@ const transformOrder = (raw) => {
     customerNameFr: addr.recipientName ?? '',
     customerNameAr: addr.recipientName ?? '',
     wilayaCode: addr.wilayaCode ?? '',
+    commune: addr.commune ?? '',
     address: [addr.line1, addr.line2, addr.commune].filter(Boolean).join(', '),
     items: (raw.lines ?? []).map((l) => ({
       productId: l.variantId ?? '',
@@ -86,6 +87,7 @@ const transformOrder = (raw) => {
     engineStatus: raw.status, // exact engine status, for display and debugging
     // Not tracked by engine-a yet: null rather than an invented value.
     carrier: carrierNameOf(raw.carrierCode),
+    source: raw.channelCode ?? '',
     deliveryAttempts: 0,
     autoCancelAt: null,
     riskLevel: null,
